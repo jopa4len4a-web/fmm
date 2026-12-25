@@ -22,7 +22,6 @@ header .wrap{display:flex;align-items:center;gap:28px;height:68px}
 .logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;text-decoration:none;line-height:1.1}.logo svg{width:38px;height:38px}
 nav a{text-decoration:none;font-weight:500}.top{display:flex;gap:6px;margin-right:auto}.top a{padding:10px 14px;border-radius:14px}.top a:hover,.top a.on{background:var(--bg)}
 header .btn{min-height:44px;padding:0 20px;border-radius:14px;margin-left:auto}
-.mode-tabs{display:flex;gap:2px;background:var(--bg);border-radius:12px;padding:3px;margin-right:8px}.mode-tabs button{flex:none;padding:8px 14px;border-radius:10px;font-weight:600;font-size:14px;white-space:nowrap}.mode-tabs .on{background:#fff;box-shadow:0 1px 3px #0001}
 .btabs{display:none}
 /* home */
 #v-home{width:min(680px,100% - 32px);margin-inline:auto;padding-bottom:28px}
@@ -95,7 +94,6 @@ body.ord footer{padding-bottom:150px}
 .wb .track-link{color:#1a73e8;text-decoration:none}.wb .track-link:hover{text-decoration:underline}
 .wb .warn{background:#fef8e8;border:1px solid #f0d87a;border-radius:12px;padding:12px 14px;font-size:14px;margin-top:14px;color:#6b5900}
 /* bot mini app */
-#v-bot .wrap{max-width:680px}
 .ma-header{background:linear-gradient(135deg,#1a2234 0%,#243352 100%);border-radius:20px;padding:20px;margin-top:14px;color:#e8ecf2}
 .ma-header h2{color:#fff;font-size:20px;margin-bottom:4px}.ma-header p{font-size:14px;margin:0;opacity:.7}
 .ma-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:16px}
@@ -119,7 +117,6 @@ body.ord footer{padding-bottom:150px}
 body.home footer{padding-bottom:92px}body.home .btabs{display:grid}.btabs{grid-template-columns:repeat(5,1fr);position:fixed;inset:auto 0 0;z-index:6;background:#fff;border-radius:20px 20px 0 0;box-shadow:0 -4px 20px #0001;padding:6px 8px max(6px,env(safe-area-inset-bottom))}.btabs a,.btabs button{display:grid;justify-items:center;gap:1px;font-size:12px;padding:4px 0;color:var(--mute);text-decoration:none;background:none;border:0;cursor:pointer;text-align:center}.btabs a.on,.btabs button.on{color:#0c7a28}}
 @media(min-width:701px){#v-home{padding-top:14px}.bar{min-height:76px}.bar h1{font-size:22px}.promo>span{padding:18px}.promo{border-radius:36px}.promo>span{border-radius:31px}.serv b{font-size:20px}.serv>*{padding:22px;font-size:16px}.pg i{width:84px;height:84px;border-radius:30px}.pg i svg{width:74px;height:70px}.pg>*{font-size:15px}}
 </style></head><body>
-<div class="test-banner">ТЕСТ — данные вымышлены, заказы не отправляются</div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <linearGradient id="sn" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#c3d8fb"/></linearGradient>
 <linearGradient id="bx" x2="1"><stop stop-color="#e9b877"/><stop offset="1" stop-color="#d79c55"/></linearGradient>
@@ -158,9 +155,8 @@ body.home footer{padding-bottom:92px}body.home .btabs{display:grid}.btabs{grid-t
 <symbol id="pin" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 23C5 17 2 14 2 10a10 10 0 0 1 20 0c0 4-3 7-10 13Zm0-9.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z" fill="#2a2d32"/></symbol></defs></svg>
 
 <header><div class="wrap"><a class="logo" href="#home" id="logo-link"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#46ea5b"/><path d="m20 9 10 5.5v11L20 31l-10-5.5v-11Zm-10 5.5L20 20l10-5.5M20 20v11" fill="none" stroke="#04493a" stroke-width="3" stroke-linejoin="round"/></svg><span id="hdr-name">Экспресс<br>Доставка</span></a>
-<div class="mode-tabs" id="mode-tabs"><button data-m="site" class="on">Сайт</button><button data-m="bot">Бот</button><button data-m="admin">Админка</button></div>
 <nav class="top" aria-label="Разделы"><a href="#home">Главная</a><a href="#order">Новый заказ</a><a href="#points">Пункты выдачи</a></nav>
-<button class="btn dark" data-login>Войти</button></div></header>
+</div></header>
 
 <div id="v-site">
 <main id="v-home" class="view"><div class="stories"><button class="promo" data-info="santa"><span><svg viewBox="0 0 180 132" preserveAspectRatio="xMaxYMin slice" aria-hidden="true"><use href="#branch" x="76" y="-14" width="110" height="73"/><g transform="translate(66 -28) rotate(4 120 95)"><rect x="56" y="58" width="80" height="54" rx="4" fill="#f6ead8"/><path d="m56 62 40 28 40-28" fill="none" stroke="#d3bd9a" stroke-width="2"/><circle cx="98" cy="86" r="11" fill="url(#rd)"/><path d="m98 80 2 4h5l-4 3 2 5-5-3-5 3 2-5-4-3h5Z" fill="#ffd9a8"/></g></svg><b>Тайный<br>Санта</b></span></button><button class="promo" data-info="hours"><span><svg viewBox="0 0 180 132" preserveAspectRatio="xMaxYMin slice" aria-hidden="true"><use href="#branch" x="76" y="-10" width="116" height="77"/><use href="#ball" x="108" y="14" width="22" height="49" style="--c:url(#gn)"/><use href="#ball" x="134" y="16" width="20" height="45" style="--c:url(#rd)"/><use href="#ball" x="154" y="6" width="28" height="63" style="--c:url(#or)"/></svg><b>График<br>работы</b></span></button><button class="promo" data-info="sale"><span><svg viewBox="0 0 180 132" preserveAspectRatio="xMaxYMin slice" aria-hidden="true"><use href="#branch" x="110" y="38" width="84" height="56"/><text x="172" y="44" text-anchor="end" font-size="44" font-weight="700" fill="#ff9a3d" stroke="#c9540a" stroke-width="4" paint-order="stroke">−15%</text></svg><b>Новогодняя<br>выгода</b></span></button><button class="promo" data-info="bonus"><span><svg viewBox="0 0 180 132" preserveAspectRatio="xMaxYMin slice" aria-hidden="true"><use href="#branch" x="80" y="-10" width="110" height="73"/><use href="#gift" x="104" y="28" width="76" height="66"/></svg><b>Зимние<br>бонусы</b></span></button></div>
@@ -188,35 +184,9 @@ body.home footer{padding-bottom:92px}body.home .btabs{display:grid}.btabs{grid-t
 <main class="view wrap" id="v-points" hidden><div class="bar"><a class="sq" href="#home" aria-label="Назад"><svg class="ic"><use href="#i-back"/></svg></a><h1>Пункты выдачи</h1><select class="f" id="pcity" aria-label="Город" style="width:46%;max-width:240px;background-color:#fff"></select></div><div class="pts" id="pts"></div></main>
 </div>
 
-<div id="v-bot" hidden><div class="wrap" style="max-width:680px;margin-inline:auto;padding-bottom:28px">
-<div class="ma-header">
-<h2 id="bot-title">Панель сотрудника</h2>
-<p>Создавайте заказы и привязывайте трек-номера СДЭК</p>
-</div>
-<div class="ma-grid" id="ma-menu">
-<button data-act="new"><div class="gi" style="background:#1fc92f"><svg viewBox="0 0 24 24"><path d="M12 5v14m-7-7h14"/></svg></div><b>Новый заказ</b><small>Создать накладную</small></button>
-<button data-act="track"><div class="gi" style="background:#3b82f6"><svg viewBox="0 0 24 24"><use href="#i-truck"/></svg></div><b>Привязать трек</b><small>Трек-номер СДЭК</small></button>
-<button data-act="list"><div class="gi" style="background:#8b5cf6"><svg viewBox="0 0 24 24"><use href="#i-doc"/></svg></div><b>Мои заказы</b><small>Список накладных</small></button>
-<button data-act="settings"><div class="gi" style="background:#f59e0b"><svg viewBox="0 0 24 24"><use href="#i-gear"/></svg></div><b>Настройки</b><small>Название, домен</small></button>
-</div>
-<div class="ma-form" id="ma-form" hidden></div>
-</div></div>
 
-<div id="v-admin" hidden><div class="wrap adm">
-<h2 style="margin:14px 0 10px">Админка</h2>
-<div class="card"><h3>Настройки</h3>
-<p style="margin:8px 0 4px;font-size:14px" class="mute">Название: <b id="adm-name">Экспресс Доставка</b></p>
-<p style="margin:0 0 4px;font-size:14px" class="mute">Домен: <b id="adm-domain">не привязан</b></p>
-</div>
-<div class="card"><h3>Заказы</h3><div id="adm-orders"></div></div>
-<div class="card"><h3>Сотрудники</h3>
-<div class="arow"><input type="text" id="staff-name" placeholder="Имя сотрудника"><button class="btn gray" style="width:auto;padding:0 16px;min-height:42px" id="add-staff">Добавить</button></div>
-<div id="adm-staff" style="margin-top:10px"></div>
-</div>
-</div></div>
-
-<footer><div class="wrap"><span id="footer-name">Экспресс Доставка</span> — демо-сайт. Посылки, адреса и цены вымышлены, заказы никуда не отправляются.</div></footer>
-<nav class="btabs" aria-label="Меню"><a href="#home"><svg class="ic"><use href="#i-home"/></svg>Главная</a><a href="#track"><svg class="ic"><use href="#i-find"/></svg>Отследить</a><a href="#order"><svg class="ic"><use href="#i-box"/></svg>Заказ</a><a href="#points"><svg class="ic"><use href="#i-pin"/></svg>Пункты</a><button data-m="bot"><svg class="ic"><use href="#i-doc"/></svg>Бот</button></nav>
+<footer><div class="wrap"><span id="footer-name">Экспресс Доставка</span> — служба доставки</div></footer>
+<nav class="btabs" aria-label="Меню"><a href="#home"><svg class="ic"><use href="#i-home"/></svg>Главная</a><a href="#track"><svg class="ic"><use href="#i-find"/></svg>Отследить</a><a href="#order"><svg class="ic"><use href="#i-box"/></svg>Заказ</a><a href="#points"><svg class="ic"><use href="#i-pin"/></svg>Пункты</a></nav>
 <dialog id="dlg" aria-labelledby="dh1"></dialog><div id="toast" role="status"></div>
 
 <script>{
@@ -252,8 +222,7 @@ function saveBotState(){store.set('botOrders',botOrders);store.set('nextBotNum',
 
 function updName(){
   $('hdr-name').innerHTML=esc(svcName).replace(/ /,'<br>');
-  $('footer-name').textContent=svcName;$('adm-name').textContent=svcName;
-  $('adm-domain').textContent=svcDomain||'не привязан';
+  $('footer-name').textContent=svcName;
   document.title=svcName+' — демо';saveBotState();
 }
 
@@ -310,9 +279,9 @@ function showWaybill(num){
   return true;
 }
 
-function mineDraw(){document.querySelectorAll('[data-login]').forEach(b=>b.textContent=user||'Войти');
+function mineDraw(){
  $('mine').innerHTML=user?`<h2>Заказы</h2>${mine.length?`<div class="orders">${mine.map(o=>`<a href="#track-${esc(o.n)}"><b>№ ${esc(o.n)}</b><span>${esc(o.from)} → ${esc(o.to)}</span><span>${stName(o,events(o).stage)}</span></a>`).join('')}</div>`:'<p class="mute" style="margin:6px 0 16px">Здесь появятся ваши отправления.</p><a class="btn" href="#order">Оформить заказ</a>'}`
- :`<div class="row login"><h2>Войдите, чтобы посмотреть свои заказы</h2><button class="btn dark" data-login>Войти</button></div>`}
+ :''}
 
 let tt;function toast(s){$('toast').textContent=s;clearTimeout(tt);tt=setTimeout(()=>$('toast').textContent='',3500)}
 const close='<button class="btn gray" value="x" data-close type="button">Закрыть</button>';
@@ -323,26 +292,13 @@ const INFO={help:['Связаться с нами','Это демо-сайт, п
  santa:['Тайный Санта по почте','Соберите подарок, отправьте его в пункт выдачи рядом с получателем и передайте ему номер посылки. С промокодом СНЕГ15 выйдет на 15% дешевле.','<button class="btn" data-go="promo">Отправить подарок</button>'],
  hours:['График работы в праздники','','<dl><div><dt>31 декабря</dt><dd>09:00–18:00</dd></div><div><dt>1–2 января</dt><dd>Выходной</dd></div><div><dt>3–8 января</dt><dd>10:00–18:00</dd></div><div><dt>С 9 января</dt><dd>09:00–21:00</dd></div></dl>']};
 function show(h){$('dlg').innerHTML=h;if(!$('dlg').open)$('dlg').showModal()}
-function login(){show(user?`<div><h2 id="dh1">${esc(user)}</h2><p>Вы вошли в демо-кабинет.</p><button class="btn dark" data-out>Выйти</button>${close}</div>`
- :`<form id="lf"><h2 id="dh1">Вход</h2><p class="mute">Это демо: пароль и телефон не нужны, имя сохранится только в этом браузере.</p><label>Как вас зовут<input class="f" id="lname" maxlength="24" required autocomplete="off"></label><button class="btn">Войти</button>${close}</form>`)}
-document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id=='lf'){const n=$('lname').value.trim();if(!n)return;user=n;store.set('user',user);$('dlg').close();mineDraw()}});
+document.addEventListener('submit',e=>{e.preventDefault()});
 document.addEventListener('click',e=>{const q=s=>e.target.closest(s);let b;
- if(q('[data-login]'))login();else if(q('[data-close]')||e.target.matches('dialog'))q('dialog').close();else if(b=q('[data-open]'))$(b.dataset.open).showModal();
- else if(q('[data-out]')){user='';store.set('user','');$('dlg').close();mineDraw()}
+ if(q('[data-close]')||e.target.matches('dialog'))q('dialog').close();else if(b=q('[data-open]'))$(b.dataset.open).showModal();
  else if(b=q('[data-info]')){const[t,p,x='']=INFO[b.dataset.info];show(`<div><h2 id="dh1">${t}</h2>${p?`<p>${p}</p>`:''}${x}${close}</div>`)}
  else if(b=q('[data-go]')){$('dlg').close();if(b.dataset.go!='biz') $('promo').value='СНЕГ15';calc();location.hash='order';if(b.dataset.go=='biz')setTimeout(()=>$('d-biz').showModal(),50)}});
 
-// mode tabs
-function switchMode(mode){
-  document.querySelectorAll('#mode-tabs button').forEach(x=>x.classList.toggle('on',x.dataset.m===mode));
-  $('v-site').hidden=mode!=='site';$('v-bot').hidden=mode!=='bot';$('v-admin').hidden=mode!=='admin';
-  document.querySelectorAll('.btabs a,.btabs button').forEach(x=>x.classList.remove('on'));
-  if(mode==='site'){document.body.className='home';route()}
-  else{document.body.className='';if(mode==='admin')drawAdmin();if(mode==='bot')showBotMenu()}
-}
-$('mode-tabs').onclick=e=>{const b=e.target.closest('button');if(b)switchMode(b.dataset.m)};
-document.querySelectorAll('.btabs [data-m]').forEach(b=>b.onclick=()=>switchMode(b.dataset.m));
-$('logo-link').onclick=e=>{e.preventDefault();switchMode('site');location.hash='home'};
+$('logo-link').onclick=e=>{e.preventDefault();location.hash='home'};
 
 // order form
 const SZ=[['Конверт','25 × 18 × 3 см',25,18,3,.5],['Маленькая','30 × 20 × 15 см',30,20,15,2],['Средняя','40 × 30 × 25 см',40,30,25,6],['Большая','60 × 40 × 40 см',60,40,40,15]];
@@ -421,7 +377,6 @@ $('find').onsubmit=async e=>{e.preventDefault();const n=$('num').value.replace(/
   $('ferr').textContent='Посылка или накладная № '+n+' не найдена.';$('ferr').hidden=false;$('num').focus()};
 
 async function route(){
-  if(!$('v-site').hidden===false&&$('v-site').hidden)return;
   const h=location.hash.slice(1),mWb=h.match(/^wb-(\d+)$/),mTr=h.match(/^track-(\d+)$/);
   let v='home';
   if(mWb){
@@ -432,7 +387,7 @@ async function route(){
   else if(mTr&&findDemo(mTr[1]))v='track';
   else if(['order','points'].includes(h))v=h;
   document.querySelectorAll('#v-site .view').forEach(x=>x.hidden=x.id!='v-'+v);
-  document.body.className=v=='order'?'ord':v=='home'&&!$('v-site').hidden?'home':'';
+  document.body.className=v=='order'?'ord':v=='home'?'home':'';
   document.querySelectorAll('dialog[open]').forEach(x=>x.close());
   document.querySelectorAll('.btabs a').forEach(a=>a.classList.toggle('on',a.hash=='#'+(h=='track'?'track':v)));
   if(v=='track')track(mTr[1]);
@@ -449,133 +404,6 @@ const dots=[...$('dots').children],quick=$('quick');dots.forEach((b,i)=>b.onclic
 quick.onscroll=()=>dots.forEach((b,i)=>b.classList.toggle('on',i==Math.round(quick.scrollLeft/quick.clientWidth)));
 
 // === BOT MINI APP ===
-function showBotMenu(){$('ma-menu').hidden=false;$('ma-form').hidden=true}
-let botFormState=null;
-$('ma-menu').onclick=e=>{const b=e.target.closest('button');if(!b)return;
-  const act=b.dataset.act;
-  if(act==='new')showBotNewOrder();
-  else if(act==='track')showBotTrack();
-  else if(act==='list')showBotList();
-  else if(act==='settings')showBotSettings();
-};
-function showBotNewOrder(){
-  botFormState={step:0};
-  $('ma-menu').hidden=true;$('ma-form').hidden=false;
-  renderBotStep();
-}
-const BOT_STEPS=['Маршрут','Посылка','Товары','Оплата'];
-function renderBotStep(){
-  const s=botFormState,f=$('ma-form');
-  const steps=BOT_STEPS.map((n,i)=>`<span class="${i<s.step?'done-step':i===s.step?'active':''}">${n}</span>`).join('');
-  const hdr=`<div class="ma-steps">${steps}</div>`;
-  const back=`<button type="button" class="btn gray" style="min-height:44px" data-bot-back>Назад</button>`;
-  if(s.step===0){
-    f.innerHTML=`<div class="card">${hdr}<h3>Откуда и куда</h3>
-    <label>Город отправки<select class="f" id="b-src" style="border:1.5px solid var(--line);background:#fff">${opt(N,'Выберите')}</select></label>
-    <label>Город получателя<select class="f" id="b-dst" style="border:1.5px solid var(--line);background:#fff">${opt(N,'Выберите')}</select></label>
-    <label>Отправитель<input class="f" id="b-sender" style="border:1.5px solid var(--line);background:#fff" autocomplete="off" placeholder="Имя или название"></label>
-    <label>Получатель<input class="f" id="b-recipient" style="border:1.5px solid var(--line);background:#fff" autocomplete="off" placeholder="Фамилия Имя"></label>
-    <div style="display:flex;gap:8px;margin-top:8px">${back}<button type="button" class="btn" style="flex:1;min-height:44px" data-bot-next>Далее</button></div></div>`;
-    if(s.src)$('b-src').value=s.src;if(s.dst)$('b-dst').value=s.dst;
-    if(s.sender)$('b-sender').value=s.sender;if(s.recipient)$('b-recipient').value=s.recipient;
-  } else if(s.step===1){
-    f.innerHTML=`<div class="card">${hdr}<h3>Размеры и вес</h3>
-    <label>Размеры (Д×Ш×В), см<input class="f" id="b-dims" style="border:1.5px solid var(--line);background:#fff" autocomplete="off" placeholder="30 × 20 × 15" value="${esc(s.dims||'')}"></label>
-    <label>Вес, кг<input class="f" id="b-weight" style="border:1.5px solid var(--line);background:#fff" inputmode="decimal" autocomplete="off" placeholder="2" value="${esc(s.weight||'')}"></label>
-    <div style="display:flex;gap:8px;margin-top:8px">${back}<button type="button" class="btn" style="flex:1;min-height:44px" data-bot-next>Далее</button></div></div>`;
-  } else if(s.step===2){
-    f.innerHTML=`<div class="card">${hdr}<h3>Товары</h3>
-    <p class="mute" style="font-size:14px">Каждый товар с новой строки: название, количество, цена</p>
-    <textarea class="f" id="b-items" style="border:1.5px solid var(--line);background:#fff;height:120px" placeholder="Кроссовки, 1, 7990&#10;Носки, 3, 490">${esc(s.itemsRaw||'')}</textarea>
-    <div style="display:flex;gap:8px;margin-top:8px">${back}<button type="button" class="btn" style="flex:1;min-height:44px" data-bot-next>Далее</button></div></div>`;
-  } else if(s.step===3){
-    const tot=s.items?s.items.reduce((a,x)=>a+x[1]*x[2],0):0;
-    f.innerHTML=`<div class="card">${hdr}<h3>Оплата</h3>
-    <p style="margin-bottom:12px">Сумма товаров: <b>${rub(tot)}</b></p>
-    <div class="pick" id="b-pay"><button type="button" data-p="cod" aria-pressed="${s.pay==='cod'}"><b>Наложенный платёж</b>Оплата при получении</button><button type="button" data-p="pre" aria-pressed="${s.pay!=='cod'}"><b>Предоплата</b>Оплачено заранее</button></div>
-    <div style="display:flex;gap:8px;margin-top:14px">${back}<button type="button" class="btn" style="flex:1;min-height:44px" data-bot-create>Создать заказ</button></div></div>`;
-  }
-  f.onclick=e=>{const b=e.target.closest('button');if(!b)return;
-    if(b.dataset.botBack!==undefined){if(s.step>0){s.step--;renderBotStep()}else showBotMenu();return}
-    if(b.dataset.botNext!==undefined){
-      if(s.step===0){s.src=$('b-src').value;s.dst=$('b-dst').value;s.sender=$('b-sender').value.trim();s.recipient=$('b-recipient').value.trim();
-        if(!s.src||!s.dst||!s.sender||!s.recipient){toast('Заполните все поля');return}}
-      if(s.step===1){s.dims=$('b-dims').value.trim()||'30 × 20 × 15 см';s.weight=$('b-weight').value.trim()||'2';
-        if(!(parseFloat(s.weight.replace(',','.'))>0)){toast('Введите вес');return}}
-      if(s.step===2){const raw=$('b-items').value;s.itemsRaw=raw;
-        const lines=raw.split('\n').filter(l=>l.trim());const out=[];
-        for(const l of lines){const m=l.match(/^\s*(.+?)\s*[,;]\s*(\d+)\s*[,;]\s*([\d .,]+)/);
-          if(!m){toast('Не понял строку: '+l.trim().slice(0,30));return}
-          out.push([m[1].slice(0,80),parseInt(m[2]),parseFloat(m[3].replace(/\s/g,'').replace(',','.'))])}
-        if(!out.length){toast('Добавьте хотя бы один товар');return}s.items=out}
-      s.step++;renderBotStep();return;
-    }
-    if(b.dataset.p){s.pay=b.dataset.p;document.querySelectorAll('#b-pay button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.p===s.pay));return}
-    if(b.dataset.botCreate!==undefined){
-      const num=String(nextBotNum++);
-      botOrders.push({num,staff:1,src:s.src,dst:s.dst,dims:s.dims,weight:parseFloat(s.weight.replace(',','.')),sender:s.sender,recipient:s.recipient,items:s.items,pay:s.pay||'cod',track:null,cdek:null,created:new Date().toISOString()});
-      saveBotState();updDemoLinks();
-      f.innerHTML=`<div class="card" style="text-align:center;padding:32px 16px"><div class="ma-result"><div class="num">№ ${num}</div><p>Заказ создан: ${esc(s.src)} → ${esc(s.dst)}</p><p class="mute">Оформите посылку в СДЭК и привяжите трек-номер</p></div><button type="button" class="btn" style="margin-top:16px;width:100%" data-bot-home>На главную</button></div>`;
-      f.onclick=e=>{if(e.target.closest('[data-bot-home]'))showBotMenu()};
-    }
-  };
-}
-function showBotTrack(){
-  $('ma-menu').hidden=true;$('ma-form').hidden=false;
-  const f=$('ma-form');
-  f.innerHTML=`<div class="card"><h3>Привязать трек-номер СДЭК</h3>
-  <label>Номер заказа<input class="f" id="bt-num" style="border:1.5px solid var(--line);background:#fff" inputmode="numeric" autocomplete="off" placeholder="1"></label>
-  <label>Трек-номер СДЭК<input class="f" id="bt-track" style="border:1.5px solid var(--line);background:#fff" autocomplete="off" placeholder="1400000002"></label>
-  <div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="btn gray" style="min-height:44px" data-bot-home>Назад</button><button type="button" class="btn" style="flex:1;min-height:44px" id="bt-go">Привязать</button></div></div>`;
-  f.onclick=e=>{if(e.target.closest('[data-bot-home]')){showBotMenu();return}
-    if(e.target.closest('#bt-go')){
-      const num=$('bt-num').value.trim(),trk=$('bt-track').value.trim();
-      const o=botOrders.find(x=>x.num===num);
-      if(!o){toast('Заказ '+num+' не найден');return}
-      if(o.track){toast('Трек уже привязан: '+o.track);return}
-      if(!trk){toast('Введите трек-номер');return}
-      o.track=trk;o.cdek={statuses:[{code:'CREATED',name:'Создан',at:new Date().toISOString(),city:o.src}],from:o.src,to:o.dst};
-      saveBotState();updDemoLinks();
-      f.innerHTML=`<div class="card" style="text-align:center;padding:32px 16px"><div class="ma-result"><div class="num" style="font-size:24px;color:var(--g2)">Трек привязан</div><p>Заказ <b>№ ${esc(num)}</b> → ${esc(trk)}</p><p class="mute">Накладная доступна на сайте по номеру ${esc(num)}</p></div><button type="button" class="btn" style="margin-top:16px;width:100%" data-bot-home>На главную</button></div>`;
-    }
-  };
-}
-function showBotList(){
-  $('ma-menu').hidden=true;$('ma-form').hidden=false;
-  const f=$('ma-form');
-  if(!botOrders.length){f.innerHTML=`<div class="card"><h3>Мои заказы</h3><p class="mute">Заказов пока нет.</p><button type="button" class="btn gray" style="min-height:44px;margin-top:12px" data-bot-home>Назад</button></div>`;
-  }else{
-    f.innerHTML=`<div class="card"><h3>Мои заказы</h3>
-    <table style="width:100%;border-collapse:collapse;font-size:14px;margin-top:8px"><tr><th style="padding:8px 6px;border-bottom:1px solid var(--line);text-align:left">№</th><th style="padding:8px 6px;border-bottom:1px solid var(--line);text-align:left">Маршрут</th><th style="padding:8px 6px;border-bottom:1px solid var(--line);text-align:left">Трек</th></tr>${botOrders.map(o=>`<tr><td style="padding:8px 6px;border-bottom:1px solid var(--line)">${esc(o.num)}</td><td style="padding:8px 6px;border-bottom:1px solid var(--line)">${esc(o.src)} → ${esc(o.dst)}</td><td style="padding:8px 6px;border-bottom:1px solid var(--line)">${o.track?esc(o.track):'—'}</td></tr>`).join('')}</table>
-    <button type="button" class="btn gray" style="min-height:44px;margin-top:12px" data-bot-home>Назад</button></div>`;
-  }
-  f.onclick=e=>{if(e.target.closest('[data-bot-home]'))showBotMenu()};
-}
-function showBotSettings(){
-  $('ma-menu').hidden=true;$('ma-form').hidden=false;
-  const f=$('ma-form');
-  f.innerHTML=`<div class="card"><h3>Настройки</h3>
-  <label>Название сервиса<input class="f" id="bs-name" style="border:1.5px solid var(--line);background:#fff" autocomplete="off" value="${esc(svcName)}" maxlength="60"></label>
-  <label>Доменное имя<input class="f" id="bs-domain" style="border:1.5px solid var(--line);background:#fff" autocomplete="off" placeholder="delivery.example.com" value="${esc(svcDomain)}"></label>
-  <div style="display:flex;gap:8px;margin-top:12px"><button type="button" class="btn gray" style="min-height:44px" data-bot-home>Назад</button><button type="button" class="btn" style="flex:1;min-height:44px" id="bs-save">Сохранить</button></div></div>`;
-  f.onclick=e=>{if(e.target.closest('[data-bot-home]')){showBotMenu();return}
-    if(e.target.closest('#bs-save')){
-      const n=$('bs-name').value.trim(),d=$('bs-domain').value.trim().toLowerCase();
-      if(n.length>=2){svcName=n}
-      if(d&&/^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/.test(d))svcDomain=d;
-      else if(!d)svcDomain='';
-      updName();toast('Сохранено');showBotMenu();
-    }
-  };
-}
-
-// admin
-function drawAdmin(){
-  $('adm-orders').innerHTML=botOrders.length?'<table><tr><th>№</th><th>Маршрут</th><th>Трек</th><th>Статус</th></tr>'+botOrders.map(o=>`<tr><td>${esc(o.num)}</td><td>${esc(o.src)} → ${esc(o.dst)}</td><td>${o.track?esc(o.track):'—'}</td><td>${o.track?'трек привязан':'ждёт трек'}</td></tr>`).join('')+'</table>':'<p class="mute">Заказов пока нет.</p>';
-  $('adm-staff').innerHTML=staff.length?'<table><tr><th>Имя</th><th>Статус</th></tr>'+staff.map(s=>`<tr><td>${esc(s.name)}</td><td>${s.active?'активен':'закрыт'}</td></tr>`).join('')+'</table>':'';
-  updName();
-}
-$('add-staff').onclick=()=>{const n=$('staff-name').value.trim();if(n.length>=2){staff.push({id:staff.length+1,name:n,active:true});$('staff-name').value='';saveBotState();drawAdmin()}};
 
 const boot=async x=>{restore(x?.f?x:store.get('draft'));
   try{const r=await fetch('/api/settings');if(r.ok){const d=await r.json();if(d.name){svcName=d.name}}}catch(e){}
