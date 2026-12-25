@@ -130,7 +130,7 @@ async function openOrder(num){
   const d=await api('/order/'+num);
   if(d.error){el.innerHTML=`<div class="msg err">${esc(d.error)}</div>`;return}
   const items=d.items.map(i=>`<tr><td>${esc(i.name)}</td><td class="r">${i.qty}</td><td class="r">${rub(i.price)}</td></tr>`).join('');
-  const st=d.statuses.length?d.statuses.slice().reverse().map(s=>{const dt=new Date(s.at);return`<li>${esc(s.name)}<small>${dt.toLocaleDateString('ru-RU')} ${dt.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}</small></li>`}).join(''):'<li>Создан</li>';
+  const st=d.statuses.length?d.statuses.slice().reverse().map(s=>{const dt=new Date(s.at);return`<li>${esc(s.name)}${s.reason?' — '+esc(s.reason):''}<small>${dt.toLocaleDateString('ru-RU')} ${dt.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}</small></li>`}).join(''):'<li>Создан</li>';
   const photos=d.photos.length?`<div class="photo-preview">${d.photos.map(p=>`<img src="/webapp/api/photo/${p.id}" alt="${esc(p.name)}">`).join('')}</div>`:'';
   const trackLink=d.track?`<a href="https://www.cdek.ru/ru/tracking?order_id=${esc(d.track)}" target="_blank" style="color:var(--link)">Проверить на cdek.ru →</a>`:'';
 
@@ -165,7 +165,8 @@ async function openOrder(num){
   ${d.track&&d.client_email?`<button class="btn" onclick="sendEmail('${d.num}')" style="margin-top:16px">📧 Отправить письмо клиенту</button>`:''}
 
   ${isAdmin?`<h2>Сменить статус</h2>
-  <div class="field"><label>Новый статус</label><select id="d-status">${window._statuses.filter(([c])=>c!==d.status).map(([c,n])=>'<option value="'+c+'">'+esc(n)+'</option>').join('')}</select></div>
+  <div class="field"><label>Новый статус</label><select id="d-status" onchange="document.getElementById('d-reason-wrap').style.display=this.value==='lost'?'block':'none'">${window._statuses.filter(([c])=>c!==d.status).map(([c,n])=>'<option value="'+c+'">'+esc(n)+'</option>').join('')}</select></div>
+  <div id="d-reason-wrap" style="display:none"><div class="field"><label>Причина утери</label><textarea id="d-reason" placeholder="Опишите причину..." style="min-height:60px"></textarea></div></div>
   <div class="file-pick"><label for="ss-file">📎 Скриншот из СДЭК</label><input type="file" id="ss-file" accept="image/*"><span id="ss-status"></span></div>
   <button class="btn red" onclick="changeStatus('${d.num}')">Обновить статус</button>`:''}
 
@@ -228,7 +229,8 @@ async function changeStatus(num){
     screenshot=await fileToBase64(ssFile);
     document.getElementById('ss-status').textContent='';
   }
-  const r=await api('/status',{num,status,screenshot});
+  const reason=(document.getElementById('d-reason')||{}).value||'';
+  const r=await api('/status',{num,status,screenshot,reason});
   if(r.error)return showDetail(r.error,true);
   showDetail('Статус обновлён.');
   setTimeout(()=>openOrder(num),800);

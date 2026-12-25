@@ -24,6 +24,7 @@ STATUSES = [
     ('ready', 'Готов к выдаче'),
     ('delivered', 'Доставлен'),
     ('returned', 'Возвращён'),
+    ('lost', 'Утерян'),
 ]
 STATUS_NAMES = dict(STATUSES)
 STATUS_CODES = [s[0] for s in STATUSES]
@@ -78,7 +79,7 @@ class DB:
         CREATE TABLE IF NOT EXISTS status_log(
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             order_num TEXT NOT NULL, status TEXT NOT NULL,
-            screenshot TEXT, changed_by TEXT, changed_at REAL NOT NULL
+            screenshot TEXT, reason TEXT, changed_by TEXT, changed_at REAL NOT NULL
         );
         CREATE TABLE IF NOT EXISTS photos(
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -92,6 +93,10 @@ class DB:
                 self.c.execute(f'SELECT {col} FROM orders LIMIT 0')
             except sqlite3.OperationalError:
                 self.c.execute(f'ALTER TABLE orders ADD COLUMN {col} TEXT DEFAULT {default}')
+        try:
+            self.c.execute('SELECT reason FROM status_log LIMIT 0')
+        except sqlite3.OperationalError:
+            self.c.execute('ALTER TABLE status_log ADD COLUMN reason TEXT')
         self.c.commit()
 
     def q(self, sql, *a):
@@ -244,7 +249,7 @@ class App:
         self.db.q('UPDATE orders SET track=? WHERE num=?', track, num)
         self.log(who, f'привязал трек {track} к заказу {num}')
 
-    def set_status(self, num, status, screenshot_b64, who):
+    def set_status(self, num, status, screenshot_b64, who, reason=''):
         if status not in STATUS_NAMES:
             raise ValueError('Неизвестный статус.')
         o = self.db.one('SELECT * FROM orders WHERE num=?', num)
@@ -252,13 +257,15 @@ class App:
             raise ValueError('Заказ не найден.')
         cur_idx = STATUS_CODES.index(o['status']) if o['status'] in STATUS_CODES else 0
         new_idx = STATUS_CODES.index(status)
-        if new_idx <= cur_idx and status != 'returned':
+        if new_idx <= cur_idx and status not in ('returned', 'lost'):
             raise ValueError(f'Нельзя вернуть статус назад. Текущий: {STATUS_NAMES.get(o["status"], o["status"])}')
         if not screenshot_b64 and status not in ('created', 'processing'):
             raise ValueError('Для этого статуса нужен скриншот подтверждения из СДЭК.')
+        if status == 'lost' and not reason.strip():
+            raise ValueError('Для статуса «Утерян» укажите причину.')
         self.db.q('UPDATE orders SET status=? WHERE num=?', status, num)
-        self.db.q('INSERT INTO status_log(order_num,status,screenshot,changed_by,changed_at) VALUES(?,?,?,?,?)',
-                  num, status, screenshot_b64 or None, who, time.time())
+        self.db.q('INSERT INTO status_log(order_num,status,screenshot,reason,changed_by,changed_at) VALUES(?,?,?,?,?,?)',
+                  num, status, screenshot_b64 or None, reason.strip()[:500] or None, who, time.time())
         self.log(who, f'статус {num} → {STATUS_NAMES[status]}')
 
     def add_photo(self, num, data_b64, name, who):
@@ -326,7 +333,7 @@ class App:
         db, c = self.db, self.cfg
         items = json.loads(o['items'])
         history = db.q('SELECT * FROM status_log WHERE order_num=? ORDER BY changed_at ASC', o['num'])
-        statuses = [{'name': STATUS_NAMES.get(h['status'], h['status']), 'at': datetime.fromtimestamp(h['changed_at']).isoformat(), 'city': ''} for h in history]
+        statuses = [{'name': STATUS_NAMES.get(h['status'], h['status']), 'at': datetime.fromtimestamp(h['changed_at']).isoformat(), 'city': '', 'reason': h.get('reason') or ''} for h in history]
         photos = [{'id': p['id'], 'name': p['name'], 'at': when_ts(p['uploaded_at'])} for p in db.q('SELECT id,name,uploaded_at FROM photos WHERE order_num=?', o['num'])]
         return {
             'num': o['num'], 'src': o['src'], 'dst': o['dst'],
@@ -563,7 +570,7 @@ def waybill_html(app, o):
     rows = ''.join(f'<tr><td>{E(n)}</td><td class=n>{q}</td><td class=n>{rub(p)}</td></tr>' for n, q, p in items)
     history = db.q('SELECT * FROM status_log WHERE order_num=? ORDER BY changed_at DESC', o['num'])
     if history:
-        st = '<ol>' + ''.join(f'<li>{E(STATUS_NAMES.get(h["status"], h["status"]))}<small>{when_ts(h["changed_at"])}</small></li>' for h in history) + '</ol>'
+        st = '<ol>' + ''.join(f'<li>{E(STATUS_NAMES.get(h["status"], h["status"]))}{" — " + E(h["reason"]) if h.get("reason") else ""}<small>{when_ts(h["changed_at"])}</small></li>' for h in history) + '</ol>'
     else:
         st = f'<p>{E(STATUS_NAMES.get(o["status"], "Создан"))}</p>'
     if o['track']:
@@ -828,7 +835,7 @@ class Web(BaseHTTPRequestHandler):
             if not d:
                 return self.json_out({'error': 'Неверные данные.'}, 400)
             try:
-                app.set_status(d.get('num', ''), d.get('status', ''), d.get('screenshot', ''), s['staff_name'])
+                app.set_status(d.get('num', ''), d.get('status', ''), d.get('screenshot', ''), s['staff_name'], d.get('reason', ''))
             except ValueError as e:
                 return self.json_out({'error': str(e)}, 400)
             return self.json_out({'ok': True})
