@@ -490,21 +490,74 @@ class Web(BaseHTTPRequestHandler):
         s = ck and self.app.sessions.get(ck.value)
         return s if s and s['until'] > time.time() else None
 
+    def json_out(self, data, code=200):
+        b = json.dumps(data, ensure_ascii=False).encode()
+        self.send_response(code)
+        for k, v in [('Content-Type', 'application/json; charset=utf-8'), ('Content-Length', str(len(b))),
+                     ('Cache-Control', 'no-store'), ('Access-Control-Allow-Origin', '*')]:
+            self.send_header(k, v)
+        self.end_headers()
+        self.wfile.write(b)
+
+    def serve_frontend(self):
+        fp = os.path.join(HERE, 'demo', 'index.html')
+        if not os.path.exists(fp):
+            return self.out('<h1>Фронтенд не найден</h1><p>Положите demo/index.html рядом с app.py.</p>', 404)
+        b = open(fp, 'rb').read()
+        self.send_response(200)
+        for k, v in [('Content-Type', 'text/html; charset=utf-8'), ('Content-Length', str(len(b))), ('Cache-Control', 'no-store')]:
+            self.send_header(k, v)
+        self.end_headers()
+        self.wfile.write(b)
+
     def do_GET(self):
         u = urllib.parse.urlsplit(self.path)
         path, qs = u.path, urllib.parse.parse_qs(u.query)
-        find = '<h1>Где моя посылка?</h1><p>Введите номер накладной, который прислал продавец.</p><form class=r action="/find"><input name=num inputmode=numeric required maxlength=20 aria-label="Номер накладной" placeholder="Номер накладной"><button>Показать</button></form>'
-        if path == '/':
-            return self.out(find)
+        if path == '/' or path == '/index.html':
+            return self.serve_frontend()
         if path == '/find':
             n = re.sub(r'\D', '', qs.get('num', [''])[0])
             return self.go('/n/' + n if n else '/')
+        if m := re.fullmatch(r'/api/waybill/(\d{1,20})', path):
+            if self.app.limited(self.ip()):
+                return self.json_out({'error': 'Слишком много запросов. Попробуйте через минуту.'}, 429)
+            o = self.app.db.one('select * from orders where num=? and track is not null', m[1])
+            if not o:
+                return self.json_out({'error': 'Накладная не найдена. Она появляется после оформления в СДЭК.'}, 404)
+            items = json.loads(o['items'])
+            db = self.app.db
+            c = self.app.cfg
+            return self.json_out({
+                'num': o['num'], 'src': o['src'], 'dst': o['dst'],
+                'sender': o['sender'], 'recipient': mask(o['recipient']),
+                'dims': o['dims'], 'weight': o['weight'],
+                'created': datetime.fromtimestamp(o['created']).strftime('%d.%m.%Y'),
+                'pay': PAY[o['pay']], 'track': o['track'],
+                'items': [{'name': i['name'], 'qty': i['qty'], 'price': i['price']} for i in items],
+                'total': total(items),
+                'statuses': json.loads(o['cdek']) if o.get('cdek') else [],
+                'seller': {
+                    'name': db.setting('seller_legal') or c.get('SELLER_LEGAL') or db.setting('seller_name') or c.get('SELLER_NAME', ''),
+                    'inn': db.setting('seller_inn') or c.get('SELLER_INN', ''),
+                    'contact': db.setting('seller_contact') or c.get('SELLER_CONTACT', ''),
+                },
+                'service': db.setting('service_name') or c.get('SELLER_NAME', 'Магазин'),
+                'test': self.app.test,
+            })
+        if m := re.fullmatch(r'/api/settings', path):
+            db = self.app.db
+            c = self.app.cfg
+            return self.json_out({
+                'name': db.setting('service_name') or c.get('SELLER_NAME', 'Магазин'),
+                'test': self.app.test,
+            })
         if m := re.fullmatch(r'/n/(\d{1,20})', path):
             if self.app.limited(self.ip()):
                 return self.out('<h1>Слишком много запросов</h1><p>Попробуйте через минуту.</p>', 429)
             o = self.app.db.one('select * from orders where num=? and track is not null', m[1])
             if not o:
-                return self.out(f'<p class=e>Накладная № {m[1]} не найдена. Она появляется после того, как посылку оформили в СДЭК.</p>' + find, 404)
+                find = '<form class=r action="/find"><input name=num inputmode=numeric required maxlength=20 aria-label="Номер накладной" placeholder="Номер накладной"><button>Показать</button></form>'
+                return self.out(f'<p class=e>Накладная № {m[1]} не найдена.</p>' + find, 404)
             return self.out(waybill(self.app, o))
         if path == '/admin' or path.startswith('/admin/'):
             s = self.session()

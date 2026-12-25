@@ -389,18 +389,46 @@ updDemoLinks();
 $('demo').onclick=e=>{const b=e.target.closest('button');if(!b)return;const n=b.dataset.dn,t=b.dataset.dt;
   if(t==='bot'){location.hash='wb-'+n}else{location.hash='track-'+n}};
 $('num').oninput=()=>$('ferr').hidden=true;
-$('find').onsubmit=e=>{e.preventDefault();const n=$('num').value.replace(/\D/g,'');
+let apiCache={};
+async function apiWaybill(n){
+  if(apiCache[n])return apiCache[n];
+  try{const r=await fetch('/api/waybill/'+n);const d=await r.json();if(!r.ok)return null;apiCache[n]=d;return d}catch(e){return null}
+}
+function showApiWaybill(d){
+  const v=$('v-waybill');
+  const rows=d.items.map(x=>`<tr><td>${esc(x.name)}</td><td class="n">${x.qty}</td><td class="n">${rub(x.price)}</td></tr>`).join('');
+  const st=d.statuses&&d.statuses.length?d.statuses.slice().reverse().map(s=>{
+    const dt=new Date(s.at);return`<li><b>${esc(s.name)}</b><small>${dt.toLocaleDateString('ru-RU')} ${dt.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})} — ${esc(s.city||'')}</small></li>`;
+  }).join(''):'<li>Статусы ещё не поступили</li>';
+  v.innerHTML=`<div class="bar"><a class="sq" href="#home" aria-label="Назад">${ic('back')}</a><h1>Накладная</h1><span class="gap"></span></div>
+  <div class="wb"><div class="card"><div class="wbtop"><div><small class="mute">Накладная</small><br><b>№ ${esc(d.num)}</b></div><div><small class="mute">Трек-номер СДЭК</small><br><a class="track-link" href="https://www.cdek.ru/ru/tracking?order_id=${esc(d.track)}" target="_blank" rel="noreferrer">${esc(d.track)}</a><br><small class="mute">Проверить на сайте СДЭК</small></div></div>
+  <div class="g"><div><small>Откуда</small>${esc(d.src)}</div><div><small>Куда</small>${esc(d.dst)}</div><div><small>Отправитель</small>${esc(d.sender)}</div><div><small>Получатель</small>${esc(d.recipient)}</div><div><small>Размер</small>${esc(d.dims)}</div><div><small>Вес</small>${String(d.weight).replace('.',',')} кг</div><div><small>Создана</small>${esc(d.created)}</div><div><small>Оплата</small>${esc(d.pay)}</div></div>
+  <h2>Товары</h2><table><tr><th>Название</th><th class="n">Кол-во</th><th class="n">За штуку</th></tr>${rows}<tr><td colspan="2"><b>Итого</b></td><td class="n"><b>${rub(d.total)}</b></td></tr></table>
+  <h2>Доставка</h2><ol>${st}</ol>
+  <h2>Продавец</h2><p>${esc(d.seller.name)}${d.seller.inn?', ИНН '+esc(d.seller.inn):''}<br>${esc(d.seller.contact)}</p>
+  ${d.test?'<div class="warn">ТЕСТ. Это не настоящий заказ.</div>':''}
+  <div class="warn">Перевозит СДЭК. На этом сайте нет оплаты: не вводите данные карты по ссылкам из сообщений.</div>
+  </div></div>`;
+}
+$('find').onsubmit=async e=>{e.preventDefault();const n=$('num').value.replace(/\D/g,'');
   if(!n){$('ferr').textContent='Введите номер посылки или накладной.';$('ferr').hidden=false;$('num').focus();return}
   const bo=findBot(n);
   if(bo){if(bo.track){location.hash='wb-'+n}else{$('ferr').textContent='Накладная № '+n+' появится после привязки трек-номера СДЭК.';$('ferr').hidden=false}return}
   if(findDemo(n)){location.hash='track-'+n;return}
+  $('ferr').textContent='Ищем...';$('ferr').hidden=false;
+  const api=await apiWaybill(n);
+  if(api){location.hash='wb-'+n;return}
   $('ferr').textContent='Посылка или накладная № '+n+' не найдена.';$('ferr').hidden=false;$('num').focus()};
 
-function route(){
+async function route(){
   if(!$('v-site').hidden===false&&$('v-site').hidden)return;
   const h=location.hash.slice(1),mWb=h.match(/^wb-(\d+)$/),mTr=h.match(/^track-(\d+)$/);
   let v='home';
-  if(mWb&&findBot(mWb[1])&&findBot(mWb[1]).track)v='waybill';
+  if(mWb){
+    const bo=findBot(mWb[1]);
+    if(bo&&bo.track){v='waybill'}
+    else{const api=await apiWaybill(mWb[1]);if(api)v='waybill'}
+  }
   else if(mTr&&findDemo(mTr[1]))v='track';
   else if(['order','points'].includes(h))v=h;
   document.querySelectorAll('#v-site .view').forEach(x=>x.hidden=x.id!='v-'+v);
@@ -408,7 +436,11 @@ function route(){
   document.querySelectorAll('dialog[open]').forEach(x=>x.close());
   document.querySelectorAll('.btabs a').forEach(a=>a.classList.toggle('on',a.hash=='#'+(h=='track'?'track':v)));
   if(v=='track')track(mTr[1]);
-  if(v=='waybill')showWaybill(mWb[1]);
+  if(v=='waybill'){
+    const bo=findBot(mWb[1]);
+    if(bo&&bo.track){showWaybill(mWb[1])}
+    else{const api=apiCache[mWb[1]]||await apiWaybill(mWb[1]);if(api)showApiWaybill(api)}
+  }
   if(v=='home')mineDraw();
   scrollTo(0,0);if(h=='track')$('num').focus();
 }
@@ -545,6 +577,8 @@ function drawAdmin(){
 }
 $('add-staff').onclick=()=>{const n=$('staff-name').value.trim();if(n.length>=2){staff.push({id:staff.length+1,name:n,active:true});$('staff-name').value='';saveBotState();drawAdmin()}};
 
-const boot=x=>{restore(x?.f?x:store.get('draft'));updName();route()};
+const boot=async x=>{restore(x?.f?x:store.get('draft'));
+  try{const r=await fetch('/api/settings');if(r.ok){const d=await r.json();if(d.name){svcName=d.name}}}catch(e){}
+  updName();route()};
 boot();const hot=window.claude?.hot;hot?.snapshot?.(draft);hot?.ready?.(x=>x?.f&&restore(x));
 }</script></body></html>
