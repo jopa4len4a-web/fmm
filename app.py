@@ -24,6 +24,9 @@ def load_config(path):
               'CDEK_MODE', 'CDEK_ID', 'CDEK_SECRET', 'PUBLIC_URL', 'PORT'):
         if k in os.environ:
             cfg[k] = os.environ[k]
+    cfg.setdefault('CDEK_MODE', 'test')
+    cfg.setdefault('PUBLIC_URL', 'http://localhost:8080')
+    cfg.setdefault('PORT', '8080')
     return cfg
 
 
