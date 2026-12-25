@@ -284,10 +284,10 @@ class App:
         email_to = o['client_email']
         if not email_to or not re.fullmatch(r'[^@\s]+@[^@\s]+\.[^@\s]+', email_to):
             raise ValueError('Email клиента не указан или некорректен.')
-        gmail_user = self.cfg.get('GMAIL_USER')
-        gmail_pass = self.cfg.get('GMAIL_APP_PASSWORD')
+        gmail_user = self.db.setting('gmail_user') or self.cfg.get('GMAIL_USER')
+        gmail_pass = self.db.setting('gmail_password') or self.cfg.get('GMAIL_APP_PASSWORD')
         if not gmail_user or not gmail_pass:
-            raise ValueError('Gmail не настроен. Добавьте GMAIL_USER и GMAIL_APP_PASSWORD.')
+            raise ValueError('Gmail не настроен. Настройте почту в админке бота.')
         sname = self.service_name()
         public = self.cfg.get('PUBLIC_URL', '')
         items = json.loads(o['items'])
@@ -681,7 +681,14 @@ class Web(BaseHTTPRequestHandler):
                 return self.json_out({'error': 'Накладная не найдена.'}, 404)
             return self.json_out(self.app.order_json(o))
         if re.fullmatch(r'/api/settings', path):
-            return self.json_out({'name': self.app.service_name(), 'test': False})
+            db = self.app.db
+            return self.json_out({
+                'name': self.app.service_name(),
+                'test': False,
+                'footer_text': db.setting('footer_text') or 'служба доставки',
+                'support_email': db.setting('support_email') or '',
+                'support_phone': db.setting('support_phone') or '',
+            })
         if m := re.fullmatch(r'/webapp/api/orders', path):
             s = self.webapp_auth()
             if not s:
@@ -723,6 +730,79 @@ class Web(BaseHTTPRequestHandler):
                 'inn': self.app.db.setting('seller_inn') or c.get('SELLER_INN', ''),
                 'contact': self.app.db.setting('seller_contact') or c.get('SELLER_CONTACT', ''),
             })
+        if path == '/webapp/api/admin/settings':
+            s = self.webapp_auth()
+            if not s or not s.get('is_admin'):
+                return self.json_out({'error': 'Только для администратора.'}, 403)
+            db, c = self.app.db, self.app.cfg
+            return self.json_out({
+                'service_name': db.setting('service_name') or c.get('SELLER_NAME', ''),
+                'domain': db.setting('domain') or '',
+                'gmail_user': db.setting('gmail_user') or c.get('GMAIL_USER', ''),
+                'gmail_has_password': bool(db.setting('gmail_password') or c.get('GMAIL_APP_PASSWORD', '')),
+                'live_mode': db.setting('live_mode') == '1',
+            })
+        if path == '/webapp/api/admin/staff':
+            s = self.webapp_auth()
+            if not s or not s.get('is_admin'):
+                return self.json_out({'error': 'Только для администратора.'}, 403)
+            rows = self.app.db.q('SELECT * FROM staff ORDER BY id')
+            bot_name = self.app.botname
+            staff = []
+            for x in rows:
+                link = ''
+                if x['code'] and bot_name:
+                    link = f'https://t.me/{bot_name}?start={x["code"]}'
+                elif x['code']:
+                    link = f'/start {x["code"]}'
+                staff.append({
+                    'id': x['id'], 'name': x['name'], 'active': bool(x['active']),
+                    'connected': bool(x['tg']), 'link': link
+                })
+            return self.json_out({'staff': staff})
+        if path == '/webapp/api/admin/support':
+            s = self.webapp_auth()
+            if not s or not s.get('is_admin'):
+                return self.json_out({'error': 'Только для администратора.'}, 403)
+            db = self.app.db
+            return self.json_out({
+                'support_email': db.setting('support_email') or '',
+                'support_phone': db.setting('support_phone') or '',
+                'support_tg': db.setting('support_tg') or '',
+                'support_hours': db.setting('support_hours') or '',
+            })
+        if path == '/webapp/api/admin/content':
+            s = self.webapp_auth()
+            if not s or not s.get('is_admin'):
+                return self.json_out({'error': 'Только для администратора.'}, 403)
+            db = self.app.db
+            return self.json_out({
+                'site_description': db.setting('site_description') or '',
+                'promo_text': db.setting('promo_text') or '',
+                'footer_text': db.setting('footer_text') or '',
+            })
+        if path == '/webapp/api/admin/stats':
+            s = self.webapp_auth()
+            if not s or not s.get('is_admin'):
+                return self.json_out({'error': 'Только для администратора.'}, 403)
+            db = self.app.db
+            total = db.one('SELECT COUNT(*) as c FROM orders')['c']
+            delivered = db.one("SELECT COUNT(*) as c FROM orders WHERE status='delivered'")['c']
+            lost = db.one("SELECT COUNT(*) as c FROM orders WHERE status='lost'")['c']
+            returned = db.one("SELECT COUNT(*) as c FROM orders WHERE status='returned'")['c']
+            active = total - delivered - lost - returned
+            staff_count = db.one('SELECT COUNT(*) as c FROM staff WHERE active=1')['c']
+            return self.json_out({'stats': {
+                'total': total, 'active': active, 'delivered': delivered,
+                'lost': lost, 'returned': returned, 'staff_count': staff_count,
+            }})
+        if path == '/webapp/api/admin/logs':
+            s = self.webapp_auth()
+            if not s or not s.get('is_admin'):
+                return self.json_out({'error': 'Только для администратора.'}, 403)
+            rows = self.app.db.q('SELECT * FROM log ORDER BY at DESC LIMIT 50')
+            logs = [{'at': datetime.fromtimestamp(r['at']).isoformat(), 'who': r['who'], 'action': r['what']} for r in rows]
+            return self.json_out({'logs': logs})
         if m := re.fullmatch(r'/webapp/api/photo/(\d+)', path):
             photo = self.app.db.one('SELECT data FROM photos WHERE id=?', int(m[1]))
             if not photo:
@@ -854,6 +934,29 @@ class Web(BaseHTTPRequestHandler):
                 return self.json_out({'error': str(e)}, 400)
             return self.json_out({'ok': True})
 
+        if path == '/webapp/api/admin/test-email':
+            s = self.webapp_auth()
+            if not s or not s.get('is_admin'):
+                return self.json_out({'error': 'Только для администратора.'}, 403)
+            d = self.read_json(1000)
+            if not d:
+                return self.json_out({'error': 'Неверные данные.'}, 400)
+            gmail_user = app.db.setting('gmail_user') or app.cfg.get('GMAIL_USER')
+            gmail_pass = app.db.setting('gmail_password') or app.cfg.get('GMAIL_APP_PASSWORD')
+            if not gmail_user or not gmail_pass:
+                return self.json_out({'error': 'Сначала сохраните email и пароль приложения.'}, 400)
+            try:
+                msg = MIMEText(f'Тестовое письмо от {app.service_name()}.\n\nЕсли вы видите это письмо, почта настроена правильно.', 'plain', 'utf-8')
+                msg['From'] = gmail_user
+                msg['To'] = gmail_user
+                msg['Subject'] = f'Тест — {app.service_name()}'
+                with smtplib.SMTP_SSL('smtp.gmail.com', 465, timeout=30) as smtp:
+                    smtp.login(gmail_user, gmail_pass)
+                    smtp.send_message(msg)
+            except Exception as e:
+                return self.json_out({'error': f'Ошибка: {type(e).__name__} — проверьте пароль приложения.'}, 400)
+            return self.json_out({'ok': True})
+
         if path == '/webapp/api/email':
             s = self.webapp_auth()
             if not s:
@@ -892,6 +995,96 @@ class Web(BaseHTTPRequestHandler):
                 val = str(d.get(key, '')).strip()[:200]
                 if val:
                     app.db.set_setting('seller_' + key, val)
+            return self.json_out({'ok': True})
+
+        if path == '/webapp/api/settings':
+            s = self.webapp_auth()
+            if not s or not s.get('is_admin'):
+                return self.json_out({'error': 'Только для администратора.'}, 403)
+            d = self.read_json(5000)
+            if not d:
+                return self.json_out({'error': 'Неверные данные.'}, 400)
+            if 'service_name' in d:
+                n = str(d['service_name']).strip()[:60]
+                if len(n) >= 2:
+                    app.db.set_setting('service_name', n)
+            if 'domain' in d:
+                dom = str(d['domain']).strip().lower()
+                if dom and re.fullmatch(r'[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+', dom):
+                    app.db.set_setting('domain', dom)
+                elif not dom:
+                    app.db.set_setting('domain', '')
+            if 'gmail_user' in d:
+                app.db.set_setting('gmail_user', str(d['gmail_user']).strip()[:100])
+                app.cfg['GMAIL_USER'] = str(d['gmail_user']).strip()[:100]
+            if 'gmail_password' in d:
+                app.db.set_setting('gmail_password', str(d['gmail_password']).strip()[:200])
+                app.cfg['GMAIL_APP_PASSWORD'] = str(d['gmail_password']).strip()[:200]
+            if 'live_mode' in d:
+                app.db.set_setting('live_mode', '1' if d['live_mode'] else '0')
+            app.log(s['staff_name'], 'обновил настройки')
+            return self.json_out({'ok': True})
+
+        if path == '/webapp/api/staff':
+            s = self.webapp_auth()
+            if not s or not s.get('is_admin'):
+                return self.json_out({'error': 'Только для администратора.'}, 403)
+            d = self.read_json(2000)
+            if not d:
+                return self.json_out({'error': 'Неверные данные.'}, 400)
+            action = d.get('action', '')
+            if action == 'add':
+                name = str(d.get('name', '')).strip()[:60]
+                if len(name) < 2:
+                    return self.json_out({'error': 'Имя от 2 до 60 символов.'}, 400)
+                code = secrets.token_urlsafe(18)
+                app.db.q('INSERT INTO staff(name,code) VALUES(?,?)', name, code)
+                bot_name = app.botname
+                link = f'https://t.me/{bot_name}?start={code}' if bot_name else f'/start {code}'
+                app.log(s['staff_name'], 'добавил сотрудника: ' + name)
+                return self.json_out({'ok': True, 'link': link, 'code': code})
+            elif action == 'deactivate':
+                sid = d.get('id')
+                if sid:
+                    app.db.q('UPDATE staff SET active=0,code=NULL WHERE id=?', int(sid))
+                    app.log(s['staff_name'], f'закрыл доступ сотруднику #{sid}')
+                return self.json_out({'ok': True})
+            elif action == 'activate':
+                sid = d.get('id')
+                if sid:
+                    code = secrets.token_urlsafe(18)
+                    app.db.q('UPDATE staff SET active=1,code=? WHERE id=?', code, int(sid))
+                    bot_name = app.botname
+                    link = f'https://t.me/{bot_name}?start={code}' if bot_name else f'/start {code}'
+                    app.log(s['staff_name'], f'восстановил доступ сотруднику #{sid}')
+                    return self.json_out({'ok': True, 'link': link})
+                return self.json_out({'ok': True})
+            return self.json_out({'error': 'Неизвестное действие.'}, 400)
+
+        if path == '/webapp/api/admin/support':
+            s = self.webapp_auth()
+            if not s or not s.get('is_admin'):
+                return self.json_out({'error': 'Только для администратора.'}, 403)
+            d = self.read_json(3000)
+            if not d:
+                return self.json_out({'error': 'Неверные данные.'}, 400)
+            for key in ('support_email', 'support_phone', 'support_tg', 'support_hours'):
+                val = str(d.get(key, '')).strip()[:500]
+                self.app.db.set_setting(key, val)
+            self.app.log(s['staff_name'], 'обновил настройки поддержки')
+            return self.json_out({'ok': True})
+
+        if path == '/webapp/api/admin/content':
+            s = self.webapp_auth()
+            if not s or not s.get('is_admin'):
+                return self.json_out({'error': 'Только для администратора.'}, 403)
+            d = self.read_json(5000)
+            if not d:
+                return self.json_out({'error': 'Неверные данные.'}, 400)
+            for key in ('site_description', 'promo_text', 'footer_text'):
+                val = str(d.get(key, '')).strip()[:500]
+                self.app.db.set_setting(key, val)
+            self.app.log(s['staff_name'], 'обновил контент сайта')
             return self.json_out({'ok': True})
 
         # --- admin web ---

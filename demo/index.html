@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8">
 <title>Экспресс Доставка</title>
-<meta name="claude:search" content="Демо-сайт доставки Forwardmer: накладные СДЭК, Telegram-бот для сотрудников (Mini App), админка. Полный функционал: отслеживание, заказы, пункты выдачи, бот и накладные.">
+<meta name="claude:search" content="Сайт доставки Forwardmer: накладные СДЭК, Telegram-бот для сотрудников (Mini App), админка.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&display=swap">
 <style>
@@ -33,7 +33,7 @@ header .btn{min-height:44px;padding:0 20px;border-radius:14px;margin-left:auto}
 .find button{position:absolute;right:4px;top:3px;width:44px;height:44px;display:grid;place-items:center;border-radius:12px;color:var(--mute)}
 .cap{position:absolute;left:-4px;top:-10px;width:70%;height:36px;pointer-events:none;z-index:1}.cap.s{width:30px;height:24px;top:-7px;left:-1px}.cap.e{left:auto;right:-1px;width:32px;height:30px;top:-6px}.cap.m{left:7%;width:86%;height:16px;top:-6px}
 .err{color:#a51f25;margin-top:10px}
-.pg>*{letter-spacing:-.01em}.demo{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px;font-size:14px;color:var(--mute);align-items:center}.demo button{min-height:36px;text-decoration:underline;text-underline-offset:3px;color:#0c7a28}
+.pg>*{letter-spacing:-.01em}
 .serv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 16px;margin-top:14px}
 .serv>*{position:relative;background:#fff;border-radius:26px;min-height:clamp(120px,30vw,180px);padding:16px;display:flex;flex-direction:column;justify-content:flex-end;text-decoration:none;width:100%;line-height:1.35;font-size:15px}
 .serv b{font-size:17px;line-height:1.3}.serv .pic{position:absolute;right:8px;top:12px;width:44%;height:58%}
@@ -167,7 +167,7 @@ body.home footer{padding-bottom:92px}body.home .btabs{display:grid}.btabs{grid-t
 <div class="quick" id="quick"><div class="pg"><a href="#points"><i><svg aria-hidden="true"><use href="#map"/></svg></i>Пункты</a><button data-info="santa"><i><svg aria-hidden="true"><use href="#hands"/></svg></i>Тайный Санта<span class="tag g">-15%</span></button><button data-info="bonus"><i><svg aria-hidden="true"><use href="#bcard"/></svg></i>Бонусы<span class="tag b">+20%</span></button><button data-info="shop"><i><svg aria-hidden="true"><use href="#world"/></svg></i>Из-за рубежа</button></div>
 <div class="pg"><a href="#order"><i><svg aria-hidden="true"><use href="#calc"/></svg></i>Рассчитать</a><button data-info="hours"><i><svg aria-hidden="true"><use href="#map"/></svg></i>График</button><button data-info="sale"><i><svg aria-hidden="true"><use href="#gift"/></svg></i>Промокод</button><button data-info="biz"><i><svg aria-hidden="true"><use href="#case"/></svg></i>Бизнесу</button></div></div>
 <div class="dots" id="dots"><button class="on" aria-label="Страница 1"></button><button aria-label="Страница 2"></button></div>
-<section class="card" id="mine"></section><div class="demo" style="justify-content:center" id="demo"><span>Примеры:</span></div></main>
+<section class="card" id="mine"></section></main>
 <main class="view wrap" id="v-track" hidden></main>
 <main class="view wrap" id="v-waybill" hidden></main>
 
@@ -202,29 +202,13 @@ const term=(a,b)=>2+Math.ceil(km(a,b)/1200);
 const now=Date.now();
 
 let svcName=store.get('svcName','Экспресс Доставка'), svcDomain=store.get('svcDomain','');
-const staff=store.get('staff',[{id:1,name:'Ира',active:true}]);
-let nextBotNum=store.get('nextBotNum',2);
 
-const D=[
- {n:'4820117356',from:'Москва',to:'Якутск',fa:0,ta:0,t:now-14*DAY,got:1,size:'30 × 20 × 15 см',kg:2,who:'Анна'},
- {n:'4820226418',from:'Санкт-Петербург',to:'Владивосток',fa:0,ta:1,t:now-5*DAY,size:'40 × 30 × 25 см',kg:6,who:'Илья'},
- {n:'4820339072',from:'Казань',to:'Краснодар',fa:1,ta:0,t:now-5*DAY,size:'25 × 18 × 3 см',kg:.5,who:'Мария'}];
-const cost=(a,b)=>180+km(a,b)*.06;D.forEach(o=>{const v=o.size.match(/\d+/g).reduce((x,y)=>x*y)/5000;o.sum=Math.round(cost(o.from,o.to))+Math.round(Math.max(v,o.kg)*32)});
-
-const botOrders=store.get('botOrders',[{num:'1',staff:1,src:'Москва',dst:'Краснодар',dims:'30 × 20 × 15 см',weight:2,sender:'ООО Ромашка',recipient:'Иванов Пётр',items:[['Кроссовки Nike Air',1,7990],['Носки спортивные',3,490]],pay:'cod',track:'1400000001',cdek:{statuses:[{code:'CREATED',name:'Создан',at:'2026-12-20T10:00:00+03:00',city:'Москва'},{code:'RECEIVED_AT_SHIPMENT_WAREHOUSE',name:'Принят на склад отправителя',at:'2026-12-20T14:30:00+03:00',city:'Москва'},{code:'READY_FOR_SHIPMENT_IN_TRANSIT_CITY',name:'Отправлен в город-получатель',at:'2026-12-21T08:00:00+03:00',city:'Москва'},{code:'ACCEPTED_IN_TRANSIT_CITY',name:'Встречен в сортировочном центре',at:'2026-12-23T06:15:00+03:00',city:'Ростов-на-Дону'},{code:'ACCEPTED_AT_DELIVERY_WAREHOUSE',name:'Принят на склад доставки',at:'2026-12-24T11:40:00+03:00',city:'Краснодар'},{code:'READY_FOR_PICK_UP',name:'Готов к выдаче',at:'2026-12-24T12:00:00+03:00',city:'Краснодар'}],from:'Москва',to:'Краснодар'},created:'2026-12-20T09:50:00'}]);
+const D=[];
+const cost=(a,b)=>180+km(a,b)*.06;
 
 let mine=store.get('orders',[]),user=store.get('user','');
 const findDemo=n=>mine.concat(D).find(o=>o.n===n);
-const findBot=n=>botOrders.find(o=>o.num===n);
-const findAny=n=>findBot(n)||findDemo(n);
 
-function saveBotState(){store.set('botOrders',botOrders);store.set('nextBotNum',nextBotNum);store.set('staff',staff);store.set('svcName',svcName);store.set('svcDomain',svcDomain)}
-
-function updName(){
-  $('hdr-name').innerHTML=esc(svcName).replace(/ /,'<br>');
-  $('footer-name').textContent=svcName;
-  document.title=svcName+' — демо';saveBotState();
-}
 
 function events(o){const T=term(o.from,o.to)*DAY,at=f=>o.t+T*f,t=Date.now(),far=km(o.from,o.to);
  const hub=far>1500&&HUB.filter(h=>h!==o.from&&h!==o.to).map(h=>[km(o.from,h)+km(h,o.to),h]).sort((a,b)=>a[0]-b[0]).filter(x=>x[0]<far*1.35)[0]?.[1];
@@ -250,7 +234,7 @@ function track(n){const v=$('v-track'),o=findDemo(n);if(!o){location.hash='home'
  <div class="acts"><button data-det><i>${ic('doc')}</i>Данные заказа</button><button data-info="help"><i>${ic('chat')}</i>Связаться с нами</button></div></div>
  <button class="card line" data-det style="padding-block:0">Данные заказа${ic('next')}</button>
  <div class="card"><h2>Статусы доставки</h2><ol class="tl">${li}</ol></div>
- <div class="card paid">${ic('wal')}${D.includes(o)?'Оплачено':'Демо, без оплаты'}</div>
+ <div class="card paid">${ic('wal')}Расчёт стоимости: ${rub(o.sum)}</div>
  <div class="card bonus"><h2>Вы накопили</h2><div aria-label="100+">${[...'100+'].map(x=>`<b>${x}</b>`).join('')}</div>Новогодних бонусов</div></div>`;
  v.querySelectorAll('[data-det]').forEach(b=>b.onclick=()=>show(`<div><h2 id="dh1">Данные заказа</h2><dl>${[['Маршрут',o.from+' → '+o.to],['Размер',o.size],['Вес',String(o.kg).replace('.',',')+' кг'],['Получатель',o.who],...(o.co?[['Компания',o.co]]:[]),['Стоимость',rub(o.sum)]].map(([a,b])=>`<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>${close}</div>`));
  $('gopt').onclick=()=>{$('pcity').value=N.indexOf(o.to)<0?'':o.to;points();location.hash='points'};
@@ -258,29 +242,8 @@ function track(n){const v=$('v-track'),o=findDemo(n);if(!o){location.hash='home'
  $('fold').onclick=()=>{open=!open;track(n);$('fold').focus()};
  $('copy').onclick=()=>navigator.clipboard.writeText(o.n).then(()=>toast('Номер скопирован'),()=>toast('Не удалось скопировать: '+o.n))}
 
-function showWaybill(num){
-  const o=findBot(num);
-  if(!o||!o.track){return false}
-  const v=$('v-waybill');
-  const items=o.items,tot=items.reduce((s,x)=>s+x[1]*x[2],0);
-  const rows=items.map(x=>`<tr><td>${esc(x[0])}</td><td class="n">${x[1]}</td><td class="n">${rub(x[2])}</td></tr>`).join('');
-  const st=o.cdek?o.cdek.statuses.slice().reverse().map(s=>{
-    const d=new Date(s.at);return`<li><b>${esc(s.name)}</b><small>${d.toLocaleDateString('ru-RU')} ${d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})} — ${esc(s.city)}</small></li>`;
-  }).join(''):'<li>Нет данных</li>';
-  const mask=n=>{const a=n.split(' ');return[a[0],...a.slice(1).map(x=>x[0]+'.')].join(' ')};
-  v.innerHTML=`<div class="bar"><a class="sq" href="#home" aria-label="Назад">${ic('back')}</a><h1>Накладная</h1><span class="gap"></span></div>
-  <div class="wb"><div class="card"><div class="wbtop"><div><small class="mute">Накладная</small><br><b>№ ${esc(o.num)}</b></div><div><small class="mute">Трек-номер СДЭК</small><br><a class="track-link" href="https://www.cdek.ru/ru/tracking?order_id=${esc(o.track)}" target="_blank" rel="noreferrer">${esc(o.track)}</a><br><small class="mute">Проверить на сайте СДЭК</small></div></div>
-  <div class="g"><div><small>Откуда</small>${esc(o.src)}</div><div><small>Куда</small>${esc(o.dst)}</div><div><small>Отправитель</small>${esc(o.sender)}</div><div><small>Получатель</small>${esc(mask(o.recipient))}</div><div><small>Размер</small>${esc(o.dims)}</div><div><small>Вес</small>${String(o.weight).replace('.',',')} кг</div><div><small>Оплата</small>${PAY[o.pay]||o.pay}</div></div>
-  <h2>Товары</h2><table><tr><th>Название</th><th class="n">Кол-во</th><th class="n">За штуку</th></tr>${rows}<tr><td colspan="2"><b>Итого</b></td><td class="n"><b>${rub(tot)}</b></td></tr></table>
-  <h2>Доставка</h2><ol>${st}</ol>
-  <h2>Продавец</h2><p>${esc(svcName)}<br><span class="mute">Контакты продавца указываются в настройках</span></p>
-  <div class="warn">Перевозит СДЭК. На этом сайте нет оплаты: не вводите данные карты по ссылкам из сообщений.</div>
-  </div></div>`;
-  return true;
-}
-
 function mineDraw(){
- $('mine').innerHTML=user?`<h2>Заказы</h2>${mine.length?`<div class="orders">${mine.map(o=>`<a href="#track-${esc(o.n)}"><b>№ ${esc(o.n)}</b><span>${esc(o.from)} → ${esc(o.to)}</span><span>${stName(o,events(o).stage)}</span></a>`).join('')}</div>`:'<p class="mute" style="margin:6px 0 16px">Здесь появятся ваши отправления.</p><a class="btn" href="#order">Оформить заказ</a>'}`
+ $('mine').innerHTML=user?`<h2>Заказы</h2>${mine.length?`<div class="orders">${mine.map(o=>`<a href="#track-${esc(o.n)}"><b>№ ${esc(o.n)}</b><span>${esc(o.from)} → ${esc(o.to)}</span></a>`).join('')}</div>`:'<p class="mute" style="margin:6px 0 16px">Здесь появятся ваши отправления.</p><a class="btn" href="#order">Оформить заказ</a>'}`
  :''}
 
 let tt;function toast(s){$('toast').textContent=s;clearTimeout(tt);tt=setTimeout(()=>$('toast').textContent='',3500)}
@@ -337,13 +300,6 @@ $('pcity').onchange=points;
 function points(){const c=$('pcity').value;$('pts').innerHTML=(c?[c]:N).flatMap(n=>C[n][2].map(a=>`<div class="card"><h3>${n}</h3><p>${a}</p><p class="mute">Ежедневно 09:00–21:00</p></div>`)).join('')}
 points();
 
-function updDemoLinks(){
-  const all=[...D.map(o=>({num:o.n,label:stName(o,events(o).stage).toLowerCase(),type:'demo'})),...botOrders.filter(o=>o.track).map(o=>({num:o.num,label:'накладная',type:'bot'}))];
-  $('demo').innerHTML='<span>Примеры:</span>'+all.map(o=>`<button type="button" data-dn="${o.num}" data-dt="${o.type}">${o.type==='bot'?'№ '+esc(o.num)+' (накладная)':esc(o.label)}</button>`).join('');
-}
-updDemoLinks();
-$('demo').onclick=e=>{const b=e.target.closest('button');if(!b)return;const n=b.dataset.dn,t=b.dataset.dt;
-  if(t==='bot'){location.hash='wb-'+n}else{location.hash='track-'+n}};
 $('num').oninput=()=>$('ferr').hidden=true;
 let apiCache={};
 async function apiWaybill(n){
@@ -369,8 +325,6 @@ function showApiWaybill(d){
 }
 $('find').onsubmit=async e=>{e.preventDefault();const n=$('num').value.replace(/\D/g,'');
   if(!n){$('ferr').textContent='Введите номер посылки или накладной.';$('ferr').hidden=false;$('num').focus();return}
-  const bo=findBot(n);
-  if(bo){if(bo.track){location.hash='wb-'+n}else{$('ferr').textContent='Накладная № '+n+' появится после привязки трек-номера СДЭК.';$('ferr').hidden=false}return}
   if(findDemo(n)){location.hash='track-'+n;return}
   $('ferr').textContent='Ищем...';$('ferr').hidden=false;
   const api=await apiWaybill(n);
@@ -381,9 +335,7 @@ async function route(){
   const h=location.hash.slice(1),mWb=h.match(/^wb-(\d+)$/),mTr=h.match(/^track-(\d+)$/);
   let v='home';
   if(mWb){
-    const bo=findBot(mWb[1]);
-    if(bo&&bo.track){v='waybill'}
-    else{const api=await apiWaybill(mWb[1]);if(api)v='waybill'}
+    const api=await apiWaybill(mWb[1]);if(api)v='waybill';
   }
   else if(mTr&&findDemo(mTr[1]))v='track';
   else if(['order','points'].includes(h))v=h;
@@ -393,9 +345,7 @@ async function route(){
   document.querySelectorAll('.btabs a').forEach(a=>a.classList.toggle('on',a.hash=='#'+(h=='track'?'track':v)));
   if(v=='track')track(mTr[1]);
   if(v=='waybill'){
-    const bo=findBot(mWb[1]);
-    if(bo&&bo.track){showWaybill(mWb[1])}
-    else{const api=apiCache[mWb[1]]||await apiWaybill(mWb[1]);if(api)showApiWaybill(api)}
+    const api=apiCache[mWb[1]]||await apiWaybill(mWb[1]);if(api)showApiWaybill(api);
   }
   if(v=='home')mineDraw();
   scrollTo(0,0);if(h=='track')$('num').focus();
@@ -408,6 +358,6 @@ quick.onscroll=()=>dots.forEach((b,i)=>b.classList.toggle('on',i==Math.round(qui
 
 const boot=async x=>{restore(x?.f?x:store.get('draft'));
   try{const r=await fetch('/api/settings');if(r.ok){const d=await r.json();if(d.name){svcName=d.name}}}catch(e){}
-  updName();route()};
+  $('hdr-name').innerHTML=esc(svcName).replace(/ /,'<br>');$('footer-name').textContent=svcName;document.title=svcName;route()};
 boot();const hot=window.claude?.hot;hot?.snapshot?.(draft);hot?.ready?.(x=>x?.f&&restore(x));
 }</script></body></html>

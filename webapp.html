@@ -33,6 +33,17 @@ h1{font-size:22px;margin:0}h2{font-size:17px;margin:16px 0 8px}
 .photo-preview{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.photo-preview img{width:80px;height:80px;object-fit:cover;border-radius:8px}
 .file-pick{display:flex;align-items:center;gap:10px;margin-top:8px}.file-pick label{padding:10px 16px;border-radius:var(--r);background:var(--sec);cursor:pointer;font-weight:600;font-size:14px}.file-pick input{display:none}.file-pick span{font-size:13px;color:var(--hint)}
 #loading{display:flex;align-items:center;justify-content:center;height:80vh;color:var(--hint);font-size:18px}
+.admin-section{background:var(--sec);border-radius:var(--r);padding:14px;margin-top:12px}
+.admin-section h2{margin:0 0 8px}
+.staff-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #e0e0e3;gap:8px}
+.staff-row:last-child{border:0}.staff-row .info{flex:1;min-width:0}.staff-row .name{font-weight:600;font-size:14px}.staff-row .state{font-size:12px;color:var(--hint)}
+.staff-row button{padding:6px 12px;border:1px solid #d0d0d5;border-radius:8px;background:var(--bg);font-size:13px;cursor:pointer;white-space:nowrap}
+.toggle{position:relative;width:44px;height:24px;display:inline-block}.toggle input{opacity:0;width:0;height:0}
+.slider{position:absolute;cursor:pointer;inset:0;background:#ccc;border-radius:24px;transition:.2s}
+.slider::before{content:"";position:absolute;height:18px;width:18px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:.2s}
+.toggle input:checked+.slider{background:#34c759}.toggle input:checked+.slider::before{transform:translateX(20px)}
+.link-box{background:var(--bg);border:1px solid #d0d0d5;border-radius:8px;padding:8px 12px;font-size:13px;word-break:break-all;margin-top:6px;display:flex;align-items:center;gap:8px}
+.link-box a{color:var(--link);flex:1}.link-box button{padding:4px 10px;border:1px solid #d0d0d5;border-radius:6px;background:var(--bg);font-size:12px;cursor:pointer}
 </style></head><body>
 <div id="loading">Загрузка...</div>
 <div id="app" style="display:none">
@@ -56,13 +67,77 @@ h1{font-size:22px;margin:0}h2{font-size:17px;margin:16px 0 8px}
 </div>
 
 <div id="v-admin" class="view">
-<h2>Настройки продавца</h2>
+<div class="admin-section">
+<h2>Сервис</h2>
+<div class="field"><label>Название сервиса</label><input id="a-svc-name" placeholder="Forwardmer"></div>
+<div class="field"><label>Домен</label><input id="a-domain" placeholder="delivery.example.com"></div>
+<div style="display:flex;align-items:center;gap:10px;margin-top:12px">
+  <label style="font-size:14px;font-weight:600">Live-режим</label>
+  <label class="toggle"><input type="checkbox" id="a-live"><span class="slider"></span></label>
+  <span id="a-live-label" style="font-size:13px;color:var(--hint)">Выключен</span>
+</div>
+<button class="btn sec" onclick="saveSettings()">Сохранить</button>
+<div id="settings-msg"></div>
+</div>
+
+<div class="admin-section">
+<h2>Почта Gmail</h2>
+<div class="field"><label>Email отправителя</label><input id="a-gmail" type="email" placeholder="shop@gmail.com"></div>
+<div class="field"><label>Пароль приложения</label><input id="a-gmail-pass" type="password" placeholder="xxxx xxxx xxxx xxxx"></div>
+<p style="font-size:12px;color:var(--hint);margin:4px 0">Создайте пароль приложения: Google → Безопасность → Двухэтапная аутентификация → Пароли приложений</p>
+<button class="btn sec" onclick="saveGmail()">Сохранить почту</button>
+<button class="btn sec" onclick="testGmail()" style="margin-top:8px">Тест отправки</button>
+<div id="gmail-msg"></div>
+</div>
+
+<div class="admin-section">
+<h2>Данные продавца</h2>
 <div class="field"><label>Название магазина</label><input id="a-name"></div>
-<div class="field"><label>Юрлицо</label><input id="a-legal"></div>
-<div class="field"><label>ИНН</label><input id="a-inn"></div>
-<div class="field"><label>Контакт</label><input id="a-contact"></div>
+<div class="field"><label>Юрлицо (ООО/ИП)</label><input id="a-legal"></div>
+<div class="field"><label>ИНН</label><input id="a-inn" inputmode="numeric"></div>
+<div class="field"><label>Контакт (телефон или email)</label><input id="a-contact"></div>
 <button class="btn sec" onclick="saveSeller()">Сохранить</button>
 <div id="admin-msg"></div>
+</div>
+
+<div class="admin-section">
+<h2>Сотрудники</h2>
+<div id="staff-list"></div>
+<div class="field" style="margin-top:12px"><label>Добавить сотрудника</label><input id="a-staff-name" placeholder="Имя"></div>
+<button class="btn sec" onclick="addStaff()">Выдать доступ</button>
+<div id="staff-msg"></div>
+</div>
+
+<div class="admin-section">
+<h2>Техподдержка</h2>
+<div class="field"><label>Email поддержки</label><input id="a-support-email" type="email" placeholder="support@example.com"></div>
+<div class="field"><label>Телефон поддержки</label><input id="a-support-phone" type="tel" placeholder="+7 (999) 999-99-99"></div>
+<div class="field"><label>Telegram поддержки</label><input id="a-support-tg" placeholder="@username или ссылка"></div>
+<div class="field"><label>График работы</label><textarea id="a-support-hours" placeholder="Пн-Пт: 09:00-21:00&#10;Сб-Вс: 10:00-18:00"></textarea></div>
+<button class="btn sec" onclick="saveSupport()">Сохранить</button>
+<div id="support-msg"></div>
+</div>
+
+<div class="admin-section">
+<h2>Контент сайта</h2>
+<div class="field"><label>Описание сайта (SEO)</label><textarea id="a-site-desc" placeholder="Описание для поисковиков"></textarea></div>
+<div class="field"><label>Текст промо-баннера</label><input id="a-promo-text" placeholder="Скидка 15% на первый заказ!"></div>
+<div class="field"><label>Текст подвала</label><input id="a-footer-text" placeholder="служба доставки"></div>
+<button class="btn sec" onclick="saveSiteContent()">Сохранить</button>
+<div id="content-msg"></div>
+</div>
+
+<div class="admin-section">
+<h2>Статистика</h2>
+<div id="stats-content"><div class="empty" style="padding:20px 0">Загрузка...</div></div>
+<button class="btn sec" onclick="loadStats()">Обновить</button>
+</div>
+
+<div class="admin-section">
+<h2>Журнал действий</h2>
+<div id="logs-content"><div class="empty" style="padding:20px 0">Загрузка...</div></div>
+<button class="btn sec" onclick="loadLogs()">Обновить</button>
+</div>
 </div>
 
 <div id="v-detail" class="view">
@@ -99,7 +174,7 @@ async function auth(){
   }catch(e){document.getElementById('loading').textContent='Ошибка соединения.';return false}
 }
 
-const statusColors={created:'',processing:'y',sent:'b',transit:'b',arrived:'b',ready:'g',delivered:'g',returned:'r'};
+const statusColors={created:'',processing:'y',sent:'b',transit:'b',arrived:'b',ready:'g',delivered:'g',returned:'r',lost:'r'};
 function badge(status,name){return`<span class="badge ${statusColors[status]||''}">${esc(name)}</span>`}
 function esc(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML}
 function rub(x){return x.toLocaleString('ru-RU',{minimumFractionDigits:0,maximumFractionDigits:2})+' ₽'}
@@ -266,16 +341,167 @@ async function loadSeller(){
   }
 }
 
+async function loadAdminSettings(){
+  const r=await api('/admin/settings');
+  if(!r.error){
+    document.getElementById('a-svc-name').value=r.service_name||'';
+    document.getElementById('a-domain').value=r.domain||'';
+    document.getElementById('a-gmail').value=r.gmail_user||'';
+    document.getElementById('a-gmail-pass').placeholder=r.gmail_has_password?'Пароль сохранён (введите новый для замены)':'xxxx xxxx xxxx xxxx';
+    document.getElementById('a-live').checked=r.live_mode;
+    document.getElementById('a-live-label').textContent=r.live_mode?'Включён':'Выключен';
+  }
+}
+
+document.getElementById('a-live').addEventListener('change',function(){
+  document.getElementById('a-live-label').textContent=this.checked?'Включён':'Выключен';
+});
+
+async function saveSettings(){
+  const msg=document.getElementById('settings-msg');
+  msg.innerHTML='Сохранение...';
+  const r=await api('/settings',{
+    service_name:v('a-svc-name'),
+    domain:v('a-domain'),
+    live_mode:document.getElementById('a-live').checked
+  });
+  if(r.error){msg.innerHTML=`<div class="msg err">${esc(r.error)}</div>`;return}
+  msg.innerHTML='<div class="msg ok">Настройки сохранены.</div>';
+  document.getElementById('sname').textContent=v('a-svc-name')||'Панель';
+}
+
+async function saveGmail(){
+  const msg=document.getElementById('gmail-msg');
+  msg.innerHTML='Сохранение...';
+  const d={gmail_user:v('a-gmail')};
+  const pass=v('a-gmail-pass');
+  if(pass)d.gmail_password=pass;
+  const r=await api('/settings',d);
+  if(r.error){msg.innerHTML=`<div class="msg err">${esc(r.error)}</div>`;return}
+  msg.innerHTML='<div class="msg ok">Почта сохранена.</div>';
+  document.getElementById('a-gmail-pass').value='';
+  document.getElementById('a-gmail-pass').placeholder='Пароль сохранён (введите новый для замены)';
+}
+
+async function testGmail(){
+  const msg=document.getElementById('gmail-msg');
+  const email=v('a-gmail');
+  if(!email){msg.innerHTML='<div class="msg err">Сначала введите email.</div>';return}
+  msg.innerHTML='Отправка тестового письма на '+esc(email)+'...';
+  const r=await api('/admin/test-email',{email});
+  if(r.error){msg.innerHTML=`<div class="msg err">${esc(r.error)}</div>`;return}
+  msg.innerHTML='<div class="msg ok">Тестовое письмо отправлено!</div>';
+}
+
+async function loadStaff(){
+  const r=await api('/admin/staff');
+  if(r.error)return;
+  const el=document.getElementById('staff-list');
+  if(!r.staff.length){el.innerHTML='<p style="font-size:14px;color:var(--hint)">Сотрудников нет. Добавьте первого.</p>';return}
+  el.innerHTML=r.staff.map(s=>{
+    const state=!s.active?'<span style="color:#d92f35">Закрыт</span>':s.connected?'<span style="color:#34c759">Подключён</span>':'Ожидает подключения';
+    const link=s.link&&s.active&&!s.connected?`<div class="link-box"><a href="${esc(s.link)}" target="_blank">${esc(s.link)}</a><button onclick="copyLink(this,'${esc(s.link)}')">Скопировать</button></div>`:'';
+    const btn=s.active?`<button onclick="toggleStaff(${s.id},false)">Закрыть</button>`:`<button onclick="toggleStaff(${s.id},true)">Восстановить</button>`;
+    return`<div class="staff-row"><div class="info"><div class="name">${esc(s.name)}</div><div class="state">${state}</div>${link}</div>${btn}</div>`;
+  }).join('');
+}
+
+function copyLink(btn,link){
+  navigator.clipboard.writeText(link).then(()=>{btn.textContent='Скопировано!';setTimeout(()=>btn.textContent='Скопировать',2000)});
+}
+
+async function addStaff(){
+  const msg=document.getElementById('staff-msg');
+  const name=v('a-staff-name').trim();
+  if(!name||name.length<2){msg.innerHTML='<div class="msg err">Имя от 2 символов.</div>';return}
+  msg.innerHTML='Добавление...';
+  const r=await api('/staff',{action:'add',name});
+  if(r.error){msg.innerHTML=`<div class="msg err">${esc(r.error)}</div>`;return}
+  document.getElementById('a-staff-name').value='';
+  msg.innerHTML=`<div class="msg ok">Сотрудник добавлен. Ссылка для входа:<br><a href="${esc(r.link)}" target="_blank" style="word-break:break-all">${esc(r.link)}</a></div>`;
+  loadStaff();
+}
+
+async function toggleStaff(id,activate){
+  const r=await api('/staff',{action:activate?'activate':'deactivate',id});
+  if(r.error){document.getElementById('staff-msg').innerHTML=`<div class="msg err">${esc(r.error)}</div>`;return}
+  loadStaff();
+}
+
+async function saveSupport(){
+  const msg=document.getElementById('support-msg');
+  msg.innerHTML='Сохранение...';
+  const r=await api('/admin/support',{
+    support_email:v('a-support-email'),support_phone:v('a-support-phone'),
+    support_tg:v('a-support-tg'),support_hours:v('a-support-hours')
+  });
+  if(r.error){msg.innerHTML=`<div class="msg err">${esc(r.error)}</div>`;return}
+  msg.innerHTML='<div class="msg ok">Настройки поддержки сохранены.</div>';
+}
+
+async function loadSupport(){
+  const r=await api('/admin/support');
+  if(!r.error){
+    document.getElementById('a-support-email').value=r.support_email||'';
+    document.getElementById('a-support-phone').value=r.support_phone||'';
+    document.getElementById('a-support-tg').value=r.support_tg||'';
+    document.getElementById('a-support-hours').value=r.support_hours||'';
+  }
+}
+
+async function saveSiteContent(){
+  const msg=document.getElementById('content-msg');
+  msg.innerHTML='Сохранение...';
+  const r=await api('/admin/content',{
+    site_description:v('a-site-desc'),promo_text:v('a-promo-text'),footer_text:v('a-footer-text')
+  });
+  if(r.error){msg.innerHTML=`<div class="msg err">${esc(r.error)}</div>`;return}
+  msg.innerHTML='<div class="msg ok">Контент сохранён.</div>';
+}
+
+async function loadSiteContent(){
+  const r=await api('/admin/content');
+  if(!r.error){
+    document.getElementById('a-site-desc').value=r.site_description||'';
+    document.getElementById('a-promo-text').value=r.promo_text||'';
+    document.getElementById('a-footer-text').value=r.footer_text||'';
+  }
+}
+
+async function loadStats(){
+  const el=document.getElementById('stats-content');
+  const r=await api('/admin/stats');
+  if(r.error){el.innerHTML=`<div class="msg err">${esc(r.error)}</div>`;return}
+  const s=r.stats;
+  el.innerHTML=`<div class="detail-grid">
+    <div><small>Всего заказов</small><b>${s.total}</b></div>
+    <div><small>В работе</small><b>${s.active}</b></div>
+    <div><small>Доставлено</small><b style="color:#155724">${s.delivered}</b></div>
+    <div><small>Утеряно</small><b style="color:#d92f35">${s.lost}</b></div>
+    <div><small>Возвращено</small><b>${s.returned}</b></div>
+    <div><small>Сотрудников</small><b>${s.staff_count}</b></div>
+  </div>`;
+}
+
+async function loadLogs(){
+  const el=document.getElementById('logs-content');
+  const r=await api('/admin/logs');
+  if(r.error){el.innerHTML=`<div class="msg err">${esc(r.error)}</div>`;return}
+  if(!r.logs.length){el.innerHTML='<p style="font-size:14px;color:var(--hint)">Журнал пуст.</p>';return}
+  el.innerHTML='<div style="max-height:300px;overflow-y:auto;font-size:13px">'+r.logs.map(l=>{
+    const d=new Date(l.at);return`<div style="padding:6px 0;border-bottom:1px solid #e0e0e3"><b>${esc(l.who)}</b> ${esc(l.action)}<br><span style="color:var(--hint)">${d.toLocaleDateString('ru-RU')} ${d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}</span></div>`;
+  }).join('')+'</div>';
+}
+
 (async()=>{
   if(await auth()){
     document.getElementById('loading').style.display='none';
     document.getElementById('app').style.display='';
-    // Store statuses globally for the status selector
     const r=await fetch('/webapp/api/statuses');
     const d=await r.json();
     window._statuses=d.statuses||[];
     loadOrders();
-    if(isAdmin)loadSeller();
+    if(isAdmin){loadSeller();loadAdminSettings();loadStaff();loadSupport();loadSiteContent();loadStats();loadLogs()}
   }
 })();
 </script></body></html>
