@@ -19,6 +19,11 @@ def load_config(path):
             if '=' in line and not line.lstrip().startswith('#'):
                 k, v = line.split('=', 1)
                 cfg[k.strip()] = v.strip()
+    for k in ('SELLER_NAME', 'SELLER_LEGAL', 'SELLER_INN', 'SELLER_CONTACT',
+              'BOT_TOKEN', 'ADMIN_PASSWORD', 'ADMIN_TG_ID',
+              'CDEK_MODE', 'CDEK_ID', 'CDEK_SECRET', 'PUBLIC_URL', 'PORT'):
+        if k in os.environ:
+            cfg[k] = os.environ[k]
     return cfg
 
 
