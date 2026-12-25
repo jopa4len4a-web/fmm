@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="ru"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="robots" content="noindex">
+<title>Панель сотрудника</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:var(--tg-theme-bg-color,#fff);--text:var(--tg-theme-text-color,#1d2440);--hint:var(--tg-theme-hint-color,#999);--link:var(--tg-theme-link-color,#24326b);--btn:var(--tg-theme-button-color,#24326b);--btn-text:var(--tg-theme-button-text-color,#fff);--sec:var(--tg-theme-secondary-bg-color,#f3efe6);--r:14px}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;padding-bottom:80px}
+h1{font-size:22px;margin:0}h2{font-size:17px;margin:16px 0 8px}
+.top{padding:14px 16px 0;display:flex;align-items:center;gap:12px}.top h1{flex:1}
+.badge{display:inline-block;padding:2px 10px;border-radius:20px;font-size:12px;font-weight:600;background:var(--sec)}
+.badge.g{background:#d4edda;color:#155724}.badge.b{background:#cce5ff;color:#004085}.badge.y{background:#fff3cd;color:#856404}.badge.r{background:#f8d7da;color:#721c24}
+.tabs{display:flex;gap:2px;background:var(--sec);border-radius:12px;padding:3px;margin:12px 16px 0}.tabs button{flex:1;padding:9px 4px;border:0;border-radius:10px;background:none;font:inherit;font-weight:600;font-size:14px;cursor:pointer;color:var(--hint);text-align:center}.tabs .on{background:var(--bg);color:var(--text);box-shadow:0 1px 3px #0001}
+.view{display:none;padding:0 16px 16px}.view.on{display:block}
+.card{background:var(--sec);border-radius:var(--r);padding:14px;margin-top:10px;cursor:pointer;text-decoration:none;display:block;color:inherit}
+.card .row{display:flex;justify-content:space-between;align-items:center;gap:8px}.card .sub{font-size:13px;color:var(--hint);margin-top:2px}
+.empty{text-align:center;padding:40px 16px;color:var(--hint)}
+.field{margin-top:12px}.field label{display:block;font-size:13px;color:var(--hint);margin-bottom:4px}
+.field input,.field select,.field textarea{width:100%;padding:12px;border:1.5px solid #d0d0d5;border-radius:var(--r);font:inherit;background:var(--bg);color:var(--text);resize:vertical}
+.field textarea{min-height:80px}
+.btn{display:block;width:100%;padding:14px;border:0;border-radius:var(--r);background:var(--btn);color:var(--btn-text);font:inherit;font-weight:700;text-align:center;cursor:pointer;margin-top:16px}.btn:disabled{opacity:.5}
+.btn.sec{background:var(--sec);color:var(--text)}
+.btn.red{background:#d92f35;color:#fff}
+.msg{padding:10px 14px;border-radius:10px;margin-top:10px;font-size:14px}.msg.ok{background:#d4edda;color:#155724}.msg.err{background:#f8d7da;color:#721c24}
+.back{display:flex;align-items:center;gap:6px;padding:12px 16px;font-weight:600;cursor:pointer;background:none;border:0;font:inherit;color:var(--link)}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.detail-grid>div{background:var(--sec);border-radius:10px;padding:10px}.detail-grid small{display:block;font-size:12px;color:var(--hint)}
+.items-table{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}.items-table td,.items-table th{padding:6px 4px;border-bottom:1px solid #e0e0e3;text-align:left}.items-table .r{text-align:right}
+.status-timeline{list-style:none;margin:12px 0 0;padding:0}.status-timeline li{padding:6px 0 6px 20px;position:relative;border-left:2px solid var(--btn);margin-left:4px;font-size:14px}
+.status-timeline li::before{content:"";position:absolute;left:-6px;top:12px;width:10px;height:10px;border-radius:50%;background:var(--btn)}.status-timeline li:first-child::before{background:#e2572b}
+.status-timeline li small{display:block;color:var(--hint);font-size:12px}
+.photo-preview{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.photo-preview img{width:80px;height:80px;object-fit:cover;border-radius:8px}
+.file-pick{display:flex;align-items:center;gap:10px;margin-top:8px}.file-pick label{padding:10px 16px;border-radius:var(--r);background:var(--sec);cursor:pointer;font-weight:600;font-size:14px}.file-pick input{display:none}.file-pick span{font-size:13px;color:var(--hint)}
+#loading{display:flex;align-items:center;justify-content:center;height:80vh;color:var(--hint);font-size:18px}
+</style></head><body>
+<div id="loading">Загрузка...</div>
+<div id="app" style="display:none">
+<div class="top"><h1 id="sname">Панель</h1><span id="uname" class="badge"></span></div>
+<div class="tabs"><button onclick="tab('orders')" id="t-orders" class="on">Заказы</button><button onclick="tab('new')" id="t-new">Новый</button><button onclick="tab('admin')" id="t-admin" style="display:none">Админ</button></div>
+
+<div id="v-orders" class="view on"></div>
+
+<div id="v-new" class="view">
+<div class="field"><label>Откуда</label><input id="f-src" placeholder="Город"></div>
+<div class="field"><label>Куда</label><input id="f-dst" placeholder="Город"></div>
+<div class="field"><label>Размеры (см)</label><input id="f-dims" placeholder="30 20 15"></div>
+<div class="field"><label>Вес (кг)</label><input id="f-weight" placeholder="1,5" inputmode="decimal"></div>
+<div class="field"><label>Отправитель</label><input id="f-sender"></div>
+<div class="field"><label>Получатель</label><input id="f-recipient"></div>
+<div class="field"><label>Товары (каждый с новой строки: название, кол-во, цена)</label><textarea id="f-items" placeholder="Кроссовки, 1, 4990&#10;Носки, 3, 490"></textarea></div>
+<div class="field"><label>Оплата</label><select id="f-pay"><option value="cod">Наложенный платёж</option><option value="pre">Предоплата</option></select></div>
+<div class="field"><label>Email клиента</label><input id="f-email" type="email" placeholder="client@mail.ru"></div>
+<div id="new-msg"></div>
+<button class="btn" onclick="createOrder()">Создать заказ</button>
+</div>
+
+<div id="v-admin" class="view">
+<h2>Настройки продавца</h2>
+<div class="field"><label>Название магазина</label><input id="a-name"></div>
+<div class="field"><label>Юрлицо</label><input id="a-legal"></div>
+<div class="field"><label>ИНН</label><input id="a-inn"></div>
+<div class="field"><label>Контакт</label><input id="a-contact"></div>
+<button class="btn sec" onclick="saveSeller()">Сохранить</button>
+<div id="admin-msg"></div>
+</div>
+
+<div id="v-detail" class="view">
+<button class="back" onclick="tab('orders')">← Назад</button>
+<div id="detail-content"></div>
+</div>
+</div>
+
+<script>
+const tg=window.Telegram&&window.Telegram.WebApp;
+if(tg){tg.ready();tg.expand()}
+
+let token='',isAdmin=false,userName='',orders=[];
+
+async function api(path,body){
+  const o={headers:{'Authorization':'Bearer '+token}};
+  if(body!==undefined){o.method='POST';o.headers['Content-Type']='application/json';o.body=JSON.stringify(body)}
+  const r=await fetch('/webapp/api'+path,o);
+  return await r.json();
+}
+
+async function auth(){
+  const initData=tg?tg.initData:'';
+  if(!initData){document.getElementById('loading').textContent='Откройте через Telegram-бот.';return false}
+  try{
+    const r=await fetch('/webapp/auth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({init_data:initData})});
+    const d=await r.json();
+    if(d.error){document.getElementById('loading').textContent=d.error;return false}
+    token=d.token;isAdmin=d.is_admin;userName=d.user.name;
+    document.getElementById('sname').textContent=d.service||'Панель';
+    document.getElementById('uname').textContent=userName;
+    if(isAdmin)document.getElementById('t-admin').style.display='';
+    return true;
+  }catch(e){document.getElementById('loading').textContent='Ошибка соединения.';return false}
+}
+
+const statusColors={created:'',processing:'y',sent:'b',transit:'b',arrived:'b',ready:'g',delivered:'g',returned:'r'};
+function badge(status,name){return`<span class="badge ${statusColors[status]||''}">${esc(name)}</span>`}
+function esc(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML}
+function rub(x){return x.toLocaleString('ru-RU',{minimumFractionDigits:0,maximumFractionDigits:2})+' ₽'}
+
+function tab(id){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('on'));
+  const v=document.getElementById('v-'+id);
+  const t=document.getElementById('t-'+id);
+  if(v)v.classList.add('on');
+  if(t)t.classList.add('on');
+  if(id==='orders')loadOrders();
+}
+
+async function loadOrders(){
+  const d=await api('/orders');
+  if(d.error)return;
+  orders=d.orders||[];
+  const el=document.getElementById('v-orders');
+  if(!orders.length){el.innerHTML='<div class="empty">Заказов пока нет.<br>Создайте первый во вкладке «Новый».</div>';return}
+  el.innerHTML=orders.map(o=>`<div class="card" onclick="openOrder('${o.num}')"><div class="row"><b>№ ${esc(o.num)}</b>${badge(o.status,o.status_name)}</div><div class="sub">${esc(o.src)} → ${esc(o.dst)}${o.track?' · трек: '+esc(o.track):''}</div><div class="sub">${esc(o.created)}${o.client_email?' · '+esc(o.client_email):''}</div></div>`).join('');
+}
+
+async function openOrder(num){
+  tab('detail');
+  const el=document.getElementById('detail-content');
+  el.innerHTML='<div class="empty">Загрузка...</div>';
+  const d=await api('/order/'+num);
+  if(d.error){el.innerHTML=`<div class="msg err">${esc(d.error)}</div>`;return}
+  const items=d.items.map(i=>`<tr><td>${esc(i.name)}</td><td class="r">${i.qty}</td><td class="r">${rub(i.price)}</td></tr>`).join('');
+  const st=d.statuses.length?d.statuses.slice().reverse().map(s=>{const dt=new Date(s.at);return`<li>${esc(s.name)}<small>${dt.toLocaleDateString('ru-RU')} ${dt.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})}</small></li>`}).join(''):'<li>Создан</li>';
+  const photos=d.photos.length?`<div class="photo-preview">${d.photos.map(p=>`<img src="/webapp/api/photo/${p.id}" alt="${esc(p.name)}">`).join('')}</div>`:'';
+  const trackLink=d.track?`<a href="https://www.cdek.ru/ru/tracking?order_id=${esc(d.track)}" target="_blank" style="color:var(--link)">Проверить на cdek.ru →</a>`:'';
+
+  el.innerHTML=`
+<div style="margin-top:12px">
+  <div class="row"><h2 style="margin:0">Заказ № ${esc(d.num)}</h2>${badge(d.status,d.status_name)}</div>
+  <div class="detail-grid">
+    <div><small>Откуда</small>${esc(d.src)}</div><div><small>Куда</small>${esc(d.dst)}</div>
+    <div><small>Отправитель</small>${esc(d.sender)}</div><div><small>Получатель</small>${esc(d.recipient)}</div>
+    <div><small>Размер</small>${esc(d.dims)}</div><div><small>Вес</small>${String(d.weight).replace('.',',')} кг</div>
+    <div><small>Трек СДЭК</small>${d.track?esc(d.track):'—'}</div><div><small>Создан</small>${esc(d.created)}</div>
+  </div>
+  ${trackLink?'<div style="margin-top:8px">'+trackLink+'</div>':''}
+
+  <h2>Товары</h2>
+  <table class="items-table"><tr><th>Название</th><th class="r">Кол-во</th><th class="r">Цена</th></tr>${items}<tr><td colspan="2"><b>Итого</b></td><td class="r"><b>${rub(d.total)}</b></td></tr></table>
+
+  <h2>Статус</h2><ul class="status-timeline">${st}</ul>
+
+  ${photos?'<h2>Фото</h2>'+photos:''}
+
+  <h2>Действия</h2>
+  ${!d.track?`<div class="field"><label>Трек-номер СДЭК</label><input id="d-track" inputmode="numeric" placeholder="1101010101"></div><button class="btn sec" onclick="attachTrack('${d.num}')">Привязать трек</button>`:''}
+
+  <div class="field"><label>Email клиента</label><input id="d-email" value="${esc(d.client_email||'')}" type="email" placeholder="client@mail.ru"></div>
+  <button class="btn sec" onclick="saveEmail('${d.num}')">Сохранить email</button>
+
+  <div style="margin-top:12px">
+    <div class="file-pick"><label for="photo-file">📎 Добавить фото</label><input type="file" id="photo-file" accept="image/*" onchange="uploadPhoto('${d.num}',this)"><span id="photo-status"></span></div>
+  </div>
+
+  ${d.track&&d.client_email?`<button class="btn" onclick="sendEmail('${d.num}')" style="margin-top:16px">📧 Отправить письмо клиенту</button>`:''}
+
+  ${isAdmin?`<h2>Сменить статус</h2>
+  <div class="field"><label>Новый статус</label><select id="d-status">${window._statuses.filter(([c])=>c!==d.status).map(([c,n])=>'<option value="'+c+'">'+esc(n)+'</option>').join('')}</select></div>
+  <div class="file-pick"><label for="ss-file">📎 Скриншот из СДЭК</label><input type="file" id="ss-file" accept="image/*"><span id="ss-status"></span></div>
+  <button class="btn red" onclick="changeStatus('${d.num}')">Обновить статус</button>`:''}
+
+  <div id="detail-msg"></div>
+</div>`;
+}
+
+async function createOrder(){
+  const msg=document.getElementById('new-msg');
+  msg.innerHTML='';
+  const d={src:v('f-src'),dst:v('f-dst'),dims:v('f-dims'),weight:v('f-weight'),sender:v('f-sender'),recipient:v('f-recipient'),items:v('f-items'),pay:v('f-pay'),client_email:v('f-email')};
+  const r=await api('/orders',d);
+  if(r.error){msg.innerHTML=`<div class="msg err">${esc(r.error)}</div>`;return}
+  msg.innerHTML=`<div class="msg ok">Заказ ${esc(r.num)} создан!</div>`;
+  ['f-src','f-dst','f-dims','f-weight','f-sender','f-recipient','f-items','f-email'].forEach(id=>document.getElementById(id).value='');
+  if(tg)tg.showAlert('Заказ '+r.num+' создан');
+}
+function v(id){return document.getElementById(id).value}
+
+async function attachTrack(num){
+  const track=document.getElementById('d-track').value.replace(/\D/g,'');
+  if(!track){return showDetail('Введите трек-номер.',true)}
+  const r=await api('/track',{num,track});
+  if(r.error)return showDetail(r.error,true);
+  showDetail('Трек привязан.');
+  setTimeout(()=>openOrder(num),800);
+}
+
+async function saveEmail(num){
+  const email=document.getElementById('d-email').value.trim();
+  const r=await api('/client_email',{num,email});
+  if(r.error)return showDetail(r.error,true);
+  showDetail('Email сохранён.');
+}
+
+async function uploadPhoto(num,input){
+  const file=input.files[0];if(!file)return;
+  document.getElementById('photo-status').textContent='Загрузка...';
+  const data=await fileToBase64(file);
+  const r=await api('/photo',{num,data,name:file.name});
+  document.getElementById('photo-status').textContent='';
+  if(r.error)return showDetail(r.error,true);
+  showDetail('Фото добавлено.');
+  setTimeout(()=>openOrder(num),800);
+}
+
+async function sendEmail(num){
+  showDetail('Отправка...');
+  const r=await api('/email',{num});
+  if(r.error)return showDetail(r.error,true);
+  showDetail('Письмо отправлено!');
+}
+
+async function changeStatus(num){
+  const status=document.getElementById('d-status').value;
+  const ssFile=document.getElementById('ss-file').files[0];
+  let screenshot='';
+  if(ssFile){
+    document.getElementById('ss-status').textContent='Загрузка...';
+    screenshot=await fileToBase64(ssFile);
+    document.getElementById('ss-status').textContent='';
+  }
+  const r=await api('/status',{num,status,screenshot});
+  if(r.error)return showDetail(r.error,true);
+  showDetail('Статус обновлён.');
+  setTimeout(()=>openOrder(num),800);
+}
+
+function showDetail(text,err){
+  const el=document.getElementById('detail-msg');
+  if(el)el.innerHTML=`<div class="msg ${err?'err':'ok'}">${esc(text)}</div>`;
+}
+
+function fileToBase64(file){
+  return new Promise((resolve)=>{
+    const reader=new FileReader();
+    reader.onload=()=>resolve(reader.result);
+    reader.readAsDataURL(file);
+  });
+}
+
+async function saveSeller(){
+  const msg=document.getElementById('admin-msg');
+  msg.innerHTML='Сохранение...';
+  const r=await api('/seller',{name:v('a-name'),legal:v('a-legal'),inn:v('a-inn'),contact:v('a-contact')});
+  if(r.error){msg.innerHTML=`<div class="msg err">${esc(r.error)}</div>`;return}
+  msg.innerHTML='<div class="msg ok">Данные продавца сохранены.</div>';
+}
+async function loadSeller(){
+  const r=await api('/seller');
+  if(!r.error){
+    document.getElementById('a-name').value=r.name||'';
+    document.getElementById('a-legal').value=r.legal||'';
+    document.getElementById('a-inn').value=r.inn||'';
+    document.getElementById('a-contact').value=r.contact||'';
+  }
+}
+
+(async()=>{
+  if(await auth()){
+    document.getElementById('loading').style.display='none';
+    document.getElementById('app').style.display='';
+    // Store statuses globally for the status selector
+    const r=await fetch('/webapp/api/statuses');
+    const d=await r.json();
+    window._statuses=d.statuses||[];
+    loadOrders();
+    if(isAdmin)loadSeller();
+  }
+})();
+</script></body></html>
