@@ -585,6 +585,7 @@ def waybill_html(app, o):
 <div class=g>{cell("Откуда",E(o["src"]))}{cell("Куда",E(o["dst"]))}{cell("Отправитель",E(o["sender"]))}{cell("Получатель",E(mask(o["recipient"])))}{cell("Размер",E(o["dims"]))}{cell("Вес",f"{o['weight']:g} кг".replace(".",","))}{cell("Создана",datetime.fromtimestamp(o["created"]).strftime("%d.%m.%Y"))}{cell("Оплата",PAY.get(o["pay"],o["pay"]))}</div>
 <h2>Товары</h2><table><tr><th>Название<th class=n>Кол-во<th class=n>За штуку</tr>{rows}<tr><td colspan=2><b>Итого</b></td><td class=n><b>{rub(total(items))}</b></td></tr></table>
 <h2>Доставка</h2>{st}
+{"<div style='background:#fee;border:1px solid #c00;border-radius:8px;padding:12px 16px;margin:12px 0;color:#900'><b>Посылка утеряна.</b><br>Пожалуйста, обратитесь по почте: <a href=mailto:" + E(contact) + ">" + contact + "</a></div>" if o["status"] == "lost" else ""}
 <h2>Продавец</h2><p>{seller}{", ИНН " + E(inn) if inn else ""}<br>{contact}</p>
 <p class=m>Перевозит СДЭК. На этом сайте нет оплаты: не вводите данные карты по ссылкам из сообщений.</p></div>'''
 
