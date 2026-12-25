@@ -262,10 +262,15 @@ class Bot:
         if text == '/cancel':
             app.chats.pop(chat, None)
             return self.send(chat, 'Ввод отменён.')
+        admin_id = int(app.cfg['ADMIN_TG_ID']) if app.cfg.get('ADMIN_TG_ID', '').isdigit() else None
+        if text in ('/name', '/domain') and chat != admin_id:
+            return self.send(chat, 'Эта команда доступна только администратору.')
         if text == '/name':
             app.chats[chat] = {'rename': 1}
             return self.send(chat, 'Напишите новое название сервиса (от 2 до 60 символов).')
         if text.startswith('/name '):
+            if chat != admin_id:
+                return self.send(chat, 'Эта команда доступна только администратору.')
             n = text[6:].strip()
             if 2 <= len(n) <= 60:
                 db.set_setting('service_name', n)
@@ -283,6 +288,9 @@ class Bot:
                 return self.send(chat, f'Домен «{d}» сохранён.\n\nЧтобы он заработал:\n1. Добавьте CNAME-запись {d} → адрес вашего сервера\n2. Впишите PUBLIC_URL=https://{d} в config.env\n3. Перезапустите сервер\n4. Настройте HTTPS (например, через Caddy или nginx + Let\'s Encrypt)')
             return self.send(chat, 'Это не похоже на доменное имя. Пример: delivery.example.com')
         if st and 'rename' in st:
+            if chat != admin_id:
+                app.chats.pop(chat, None)
+                return self.send(chat, 'Эта команда доступна только администратору.')
             n = text.strip()
             if 2 <= len(n) <= 60:
                 db.set_setting('service_name', n)
@@ -291,6 +299,9 @@ class Bot:
                 return self.send(chat, f'Название изменено на «{n}».')
             return self.send(chat, 'Название должно быть от 2 до 60 символов.')
         if st and 'domain' in st:
+            if chat != admin_id:
+                app.chats.pop(chat, None)
+                return self.send(chat, 'Эта команда доступна только администратору.')
             d = text.strip().lower()
             if re.fullmatch(r'[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+', d):
                 db.set_setting('domain', d)
