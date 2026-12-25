@@ -224,7 +224,14 @@ def rub(x):
     return (s[:-3] if s.endswith(',00') else s) + ' ₽'
 
 
-HELP = 'Команды:\n/new — новый заказ\n/track — привязать трек-номер СДЭК\n/list — мои заказы\n/name — сменить название сервиса\n/domain — привязать домен\n/cancel — отменить ввод'
+HELP = 'Команды:\n/new — новый заказ\n/track — привязать трек-номер СДЭК\n/list — мои заказы\n/cancel — отменить ввод\n\nАдмин: /name /domain /seller'
+
+SELLER_FIELDS = [
+    ('seller_name', 'Название магазина', 'SELLER_NAME'),
+    ('seller_legal', 'Юрлицо (ООО/ИП)', 'SELLER_LEGAL'),
+    ('seller_inn', 'ИНН', 'SELLER_INN'),
+    ('seller_contact', 'Телефон или email', 'SELLER_CONTACT'),
+]
 
 
 class Bot:
@@ -268,8 +275,14 @@ class Bot:
             app.chats.pop(chat, None)
             return self.send(chat, 'Ввод отменён.')
         admin_id = int(app.cfg['ADMIN_TG_ID']) if app.cfg.get('ADMIN_TG_ID', '').isdigit() else None
-        if text in ('/name', '/domain') and chat != admin_id:
+        if text in ('/name', '/domain', '/seller') and chat != admin_id:
             return self.send(chat, 'Эта команда доступна только администратору.')
+        if text == '/seller':
+            cur = '\n'.join(f'  {label}: {db.setting(key) or app.cfg.get(env, "не задано")}' for key, label, env in SELLER_FIELDS)
+            app.chats[chat] = {'seller_step': 0}
+            key, label, env = SELLER_FIELDS[0]
+            val = db.setting(key) or app.cfg.get(env, '')
+            return self.send(chat, f'Текущие данные продавца:\n{cur}\n\nВведите {label} (сейчас: {val or "не задано"}).\n/skip — оставить как есть, /cancel — отменить.')
         if text == '/name':
             app.chats[chat] = {'rename': 1}
             return self.send(chat, 'Напишите новое название сервиса (от 2 до 60 символов).')
@@ -314,6 +327,27 @@ class Bot:
                 app.chats.pop(chat, None)
                 return self.send(chat, f'Домен «{d}» сохранён.\n\nЧтобы он заработал:\n1. Добавьте CNAME-запись {d} → адрес вашего сервера\n2. Впишите PUBLIC_URL=https://{d} в config.env\n3. Перезапустите сервер\n4. Настройте HTTPS (например, через Caddy или nginx + Let\'s Encrypt)')
             return self.send(chat, 'Это не похоже на доменное имя. Пример: delivery.example.com')
+        if st and 'seller_step' in st:
+            if chat != admin_id:
+                app.chats.pop(chat, None)
+                return self.send(chat, 'Эта команда доступна только администратору.')
+            step = st['seller_step']
+            if text != '/skip':
+                val = text.strip()
+                if len(val) > 100:
+                    return self.send(chat, 'Слишком длинное значение (макс. 100 символов).')
+                key, label, _ = SELLER_FIELDS[step]
+                db.set_setting(key, val)
+                app.log(s['name'], f'изменил {label} на {val}')
+            step += 1
+            if step >= len(SELLER_FIELDS):
+                app.chats.pop(chat, None)
+                cur = '\n'.join(f'  {label}: {db.setting(key) or app.cfg.get(env, "не задано")}' for key, label, env in SELLER_FIELDS)
+                return self.send(chat, f'Данные продавца сохранены.\n{cur}')
+            st['seller_step'] = step
+            key, label, env = SELLER_FIELDS[step]
+            val = db.setting(key) or app.cfg.get(env, '')
+            return self.send(chat, f'Введите {label} (сейчас: {val or "не задано"}).\n/skip — оставить как есть, /cancel — отменить.')
         if text == '/new':
             st = app.chats[chat] = {'i': 0, 'd': {}}
             return self.ask(chat, st)
@@ -417,7 +451,7 @@ def waybill(app, o):
 <div class=g>{cell("Откуда", E(o["src"]))}{cell("Куда", E(o["dst"]))}{cell("Отправитель", E(o["sender"]))}{cell("Получатель", E(mask(o["recipient"])))}{cell("Размер", E(o["dims"]))}{cell("Вес", f"{o['weight']:g} кг".replace(".", ","))}{cell("Создана", datetime.fromtimestamp(o["created"]).strftime("%d.%m.%Y"))}{cell("Оплата", PAY[o["pay"]])}</div>
 <h2>Товары</h2><table><tr><th>Название<th class=n>Кол-во<th class=n>За штуку</tr>{rows}<tr><td colspan=2><b>Итого</b></td><td class=n><b>{rub(total(items))}</b></td></tr></table>
 <h2>Доставка</h2>{st}
-<h2>Продавец</h2><p>{E(c.get("SELLER_LEGAL") or c.get("SELLER_NAME", ""))}{", ИНН " + E(c["SELLER_INN"]) if c.get("SELLER_INN") else ""}<br>{E(c.get("SELLER_CONTACT", ""))}</p>
+<h2>Продавец</h2><p>{E(db.setting("seller_legal") or c.get("SELLER_LEGAL") or db.setting("seller_name") or c.get("SELLER_NAME", ""))}{", ИНН " + E(db.setting("seller_inn") or c.get("SELLER_INN", "")) if (db.setting("seller_inn") or c.get("SELLER_INN")) else ""}<br>{E(db.setting("seller_contact") or c.get("SELLER_CONTACT", ""))}</p>
 <p class=m>Перевозит СДЭК. На этом сайте нет оплаты: не вводите данные карты по ссылкам из сообщений.</p></div>'''
 
 
