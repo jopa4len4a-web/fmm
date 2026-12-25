@@ -573,7 +573,8 @@ class Web(BaseHTTPRequestHandler):
 
 
 def server(app, port):
-    return ThreadingHTTPServer(('127.0.0.1', port), type('H', (Web,), {'app': app}))
+    bind = '0.0.0.0' if os.environ.get('BIND_ALL') or os.environ.get('PORT') else '127.0.0.1'
+    return ThreadingHTTPServer((bind, port), type('H', (Web,), {'app': app}))
 
 
 if __name__ == '__main__':
